@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f3f3f3" />
+<meta name="application-name" content="Calculadora GAAL" />
+<meta name="apple-mobile-web-app-title" content="Calculadora GAAL" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="description" content="Calculadora de Geometria Analítica e Álgebra Linear: vetores, matrizes, sistemas e geometria, com resolução passo a passo." />
+<link rel="icon" href="./assets/icon.svg" type="image/svg+xml" sizes="any" />
+<link rel="icon" href="./assets/icon-192.png" type="image/png" sizes="192x192" />
+<link rel="apple-touch-icon" href="./assets/icon-192.png" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="stylesheet" href="./style.css" />
+<title>Calculadora GAAL</title>
+</head>
+<body>
+<div id="app" class="app-shell">
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar" aria-label="Modos da calculadora">
+      <div class="side-top"><button type="button" id="menu-toggle" class="icon-button" title="Recolher menu" aria-label="Recolher menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
+      <nav id="mode-nav" class="mode-nav">
+        <button type="button" data-mode="standard" class="nav-item active" aria-current="page"><span class="nav-icon">⌗</span><span class="nav-label">Padrão</span></button>
+        <button type="button" data-mode="scientific" class="nav-item"><span class="nav-icon">ƒ</span><span class="nav-label">Científica</span></button>
+        <div class="nav-separator"></div>
+        <div class="nav-group-label">GEOMETRIA E ÁLGEBRA</div>
+        <button type="button" data-mode="vectors" class="nav-item"><span class="nav-icon">↗</span><span class="nav-label">Vetores</span></button>
+        <button type="button" data-mode="parameters" class="nav-item"><span class="nav-icon">k</span><span class="nav-label">Vetores com condições</span></button>
+        <button type="button" data-mode="transform" class="nav-item"><span class="nav-icon">⤴</span><span class="nav-label">Transformações 2D</span></button>
+        <button type="button" data-mode="spatial" class="nav-item"><span class="nav-icon">∩</span><span class="nav-label">Retas e planos</span></button>
+        <button type="button" data-mode="matrices" class="nav-item"><span class="nav-icon">▦</span><span class="nav-label">Matrizes</span></button>
+        <button type="button" data-mode="constraints" class="nav-item"><span class="nav-icon">a</span><span class="nav-label">Matrizes com condições</span></button>
+        <button type="button" data-mode="systems" class="nav-item"><span class="nav-icon">≡</span><span class="nav-label">Sistemas lineares</span></button>
+        <button type="button" data-mode="geometry" class="nav-item"><span class="nav-icon">△</span><span class="nav-label">Geometria analítica</span></button>
+        <button type="button" data-mode="conics" class="nav-item"><span class="nav-icon">◯</span><span class="nav-label">Cônicas</span></button>
+        <div class="nav-separator"></div>
+        <div class="nav-group-label">GRÁFICOS</div>
+        <button type="button" data-mode="graph2d" class="nav-item"><span class="nav-icon">⌁</span><span class="nav-label">Gráfico 2D</span></button>
+        <button type="button" data-mode="graph3d" class="nav-item"><span class="nav-icon">◇</span><span class="nav-label">Gráfico 3D</span></button>
+      </nav>
+      
+    </aside>
+    <main class="workspace" id="workspace">
+      <div class="workspace-header">
+        <div class="title-area"><button type="button" class="mobile-menu icon-button" id="mobile-menu" aria-label="Abrir menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><h1 id="mode-title">Padrão</h1></div>
+        <div class="workspace-actions"><button type="button" id="install-button" class="quiet-button" title="Instalar aplicativo" aria-label="Instalar aplicativo" hidden><svg viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3"/></svg><span>Instalar</span></button>
+          <div id="operation-search" class="operation-search">
+            <button type="button" id="operation-search-toggle" class="icon-button" data-search-toggle title="Buscar operações (Ctrl+K)" aria-label="Buscar operações" aria-expanded="false" aria-controls="operation-search-panel" aria-keyshortcuts="Control+k Meta+k"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+            <section id="operation-search-panel" class="operation-search-panel" data-search-panel aria-label="Busca de operações" hidden>
+              <label for="operation-search-input">Buscar operações</label>
+              <input id="operation-search-input" data-search-input type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="operation-search-results" placeholder="Nome ou palavra-chave…" autocomplete="off" spellcheck="false" />
+              <div id="operation-search-results" class="operation-search-results" data-search-results role="listbox" aria-label="Operações encontradas"></div>
+              <p class="operation-search-status" data-search-status role="status" aria-live="polite"></p>
+            </section>
+          </div>
+          <div class="lang-switch" id="lang-switch" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" lang="pt-BR" title="Português">PT</button><span aria-hidden="true">·</span><button type="button" data-lang="en" lang="en" title="English">EN</button></div>
+        </div>
+      </div>
+      <section id="calculator-view" class="calculator-view" aria-label="Calculadora numérica">
+        <div class="calculator-frame">
+          <div class="calc-display"><div id="calc-preview" class="calc-preview"> </div><output id="calc-output" aria-live="polite">0</output><div id="calc-exact" class="calc-exact" aria-label="Resultado exato" hidden></div><div class="display-caption">Digite uma expressão ou utilize as teclas abaixo</div></div>
+          <div id="scientific-tools" class="scientific-tools" hidden>
+            <button type="button" data-input="sin(" class="tool-key">sin</button><button type="button" data-input="cos(" class="tool-key">cos</button><button type="button" data-input="tan(" class="tool-key">tan</button><button type="button" data-input="ln(" class="tool-key">ln</button><button type="button" data-input="log(" class="tool-key">log</button><button type="button" data-input="sqrt(" class="tool-key">√x</button><button type="button" data-input="^2" class="tool-key">x²</button><button type="button" data-input="^" class="tool-key">xʸ</button><button type="button" data-input="pi" class="tool-key">π</button><button type="button" data-input="e" class="tool-key">e</button>
+          </div>
+          <div id="calc-utility" class="calc-utility"><button data-action="memory-clear">MC</button><button data-action="recall">MR</button><button data-action="memory-add">M+</button><button data-action="memory-sub">M−</button><button data-action="memory-store">MS</button></div>
+          <div class="keypad" id="keypad">
+            <button class="key key-fn" data-input="%">%</button><button class="key key-fn" data-action="clear-entry">CE</button><button class="key key-fn" data-action="clear">C</button><button class="key key-fn" data-action="backspace" aria-label="Apagar último caractere">⌫</button>
+            <button class="key key-fn" data-action="reciprocal">1/x</button><button class="key key-fn" data-action="square">x²</button><button class="key key-fn" data-action="square-root">²√x</button><button class="key key-fn" data-input="/">÷</button>
+            <button class="key" data-input="7">7</button><button class="key" data-input="8">8</button><button class="key" data-input="9">9</button><button class="key key-fn" data-input="*">×</button>
+            <button class="key" data-input="4">4</button><button class="key" data-input="5">5</button><button class="key" data-input="6">6</button><button class="key key-fn" data-input="-">−</button>
+            <button class="key" data-input="1">1</button><button class="key" data-input="2">2</button><button class="key" data-input="3">3</button><button class="key key-fn" data-input="+">+</button>
+            <button class="key" data-action="toggle-sign">+/−</button><button class="key" data-input="0">0</button><button class="key" data-input=".">,</button><button class="key key-equals" data-action="equals">=</button>
+          </div>
+          <p class="keypad-footnote">Pressione <kbd>Enter</kbd> para calcular · <kbd>Esc</kbd> para limpar</p>
+        </div>
+      </section>
+      <section id="gaal-view" class="gaal-view" hidden>
+        <div class="gaal-layout">
+          <div class="gaal-left">
+            <div class="section-card input-card"><div class="card-heading"><div><h2 id="input-heading">Dados de entrada</h2><p id="input-subtitle">Insira os valores para calcular</p></div><div class="card-actions"><button type="button" id="example-button" class="quiet-button compact" title="Preencher com um exemplo da operação selecionada">Exemplo <span aria-hidden="true">↺</span></button><button type="button" id="clear-inputs" class="quiet-button compact icon-only" title="Limpar dados de entrada" aria-label="Limpar dados de entrada"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 3.5 12 11"/><path d="M10.2 9.3 14.7 13.8"/><path d="M10.2 9.3c-2.6-.6-5.2.7-6.2 3.2L3 15l6 6 2.5-1c2.5-1 3.8-3.6 3.2-6.2"/><path d="M6 18l2.5-2.5M9.5 20.5 11 18"/></svg></button></div></div>
+              <div id="input-fields" class="fields"></div>
+              <div class="operations-heading"><span>OPERAÇÃO</span><span id="operations-hint">Selecione um cálculo</span></div><div id="operation-list" class="operation-list"></div>
+              <div class="form-actions"><button id="calculate-button" type="button" class="primary-button">Calcular <span>↵</span></button><span class="form-hint">Enter ou Ctrl+Enter</span></div>
+            </div>
+            <div id="visual-card" class="section-card visual-card" hidden><div class="card-heading"><div><h2>Visualização gráfica</h2><p id="visual-caption">Plano cartesiano</p></div><div class="graph-actions"><div class="graph-switch" role="group" aria-label="Dimensões do gráfico"><button id="view-2d" type="button" class="selected" aria-pressed="true">2D</button><button id="view-3d" type="button" aria-pressed="false">3D</button></div><button type="button" id="graph-reset" class="mini-button" title="Redefinir visualização">⟲</button></div></div><div class="plot-wrap"><svg id="plot" viewBox="0 0 640 360" role="img" aria-label="Gráfico cartesiano 2D"></svg><canvas id="plot-3d" width="640" height="360" aria-label="Gráfico 3D interativo" hidden></canvas></div><div class="graph-note" id="graph-note">Use a roda do mouse para ampliar e arraste para mover.</div></div>
+          </div>
+          <div class="gaal-right">
+            <div id="result-card" class="section-card result-card"><div class="card-heading"><div><div class="result-kicker"><span class="live-dot"></span> RESULTADO</div><h2 id="result-title">Pronto para calcular</h2></div><button type="button" id="copy-result" class="icon-button copy-button" title="Copiar resultado" aria-label="Copiar resultado" disabled><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button></div><div id="result-content" class="result-placeholder"><div class="result-placeholder-icon">=</div><p>Escolha uma operação e pressione <strong>Calcular</strong>.</p></div><div id="result-reuse" class="result-reuse" hidden></div><div id="result-meta" class="result-meta" hidden></div></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</div>
+<script type="module" src="./src/app.js"></script>
+</body>
+</html>
