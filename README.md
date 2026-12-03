@@ -29,6 +29,8 @@ npm test
 
 Ao publicar uma nova versão, troque o nome do cache em `sw.js` (`agla-shell-vX.Y.Z`) e inclua nele qualquer arquivo novo.
 
+`?mode=<modo>` abre o app direto num modo (por exemplo `?mode=matrices`). Os `shortcuts` do manifest usam esse parâmetro. As capturas do manifest ficam em `assets/screenshots/` (wide 1280×800, narrow 540×960, interface em inglês). Se a interface mudar, refaça as capturas.
+
 ## Publicação na Microsoft Store
 
 1. Publique o site em HTTPS, por exemplo no GitHub Pages (`.nojekyll` já está incluído).

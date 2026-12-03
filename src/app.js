@@ -311,6 +311,7 @@ $('lang-switch').addEventListener('click',event=>{
 });
 let restored=null;
 try{restored=JSON.parse(sessionStorage.getItem('gaal-restore-v1')||'null');sessionStorage.removeItem('gaal-restore-v1');}catch{}
-if(restored&&baseModes[restored.mode]){Object.assign(state.selected,restored.selected);Object.assign(state.values,restored.values);setMode(restored.mode);}else setMode('standard');
+const linkedMode=new URLSearchParams(location.search).get('mode');
+if(restored&&baseModes[restored.mode]){Object.assign(state.selected,restored.selected);Object.assign(state.values,restored.values);setMode(restored.mode);}else setMode(baseModes[linkedMode]?linkedMode:'standard');
 updateDisplay();
 if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));

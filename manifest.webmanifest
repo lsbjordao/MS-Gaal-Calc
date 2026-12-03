@@ -40,7 +40,102 @@
       "purpose": "any"
     }
   ],
+  "screenshots": [
+    {
+      "src": "./assets/screenshots/wide-conics.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Conic analysis: ellipse classified with exact elements, steps and graph"
+    },
+    {
+      "src": "./assets/screenshots/wide-inverse-matrix.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Inverse matrix with exact fractions and step-by-step Gauss-Jordan"
+    },
+    {
+      "src": "./assets/screenshots/wide-plane-3d.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Plane through three points drawn in a rotatable 3D graph"
+    },
+    {
+      "src": "./assets/screenshots/narrow-scientific.png",
+      "sizes": "540x960",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Scientific calculator keypad"
+    },
+    {
+      "src": "./assets/screenshots/narrow-linear-system.png",
+      "sizes": "540x960",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Linear system solved and shown as intersecting lines"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Vectors",
+      "short_name": "Vectors",
+      "description": "Vector operations in R2 and R3",
+      "url": "./?mode=vectors",
+      "icons": [
+        {
+          "src": "./assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Matrices",
+      "short_name": "Matrices",
+      "description": "Determinant, inverse, rank and decompositions",
+      "url": "./?mode=matrices",
+      "icons": [
+        {
+          "src": "./assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Linear systems",
+      "short_name": "Systems",
+      "description": "Solve and discuss linear systems",
+      "url": "./?mode=systems",
+      "icons": [
+        {
+          "src": "./assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Conics",
+      "short_name": "Conics",
+      "description": "Classify and graph conic sections",
+      "url": "./?mode=conics",
+      "icons": [
+        {
+          "src": "./assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
   "launch_handler": {
     "client_mode": "focus-existing"
+  },
+  "prefer_related_applications": false,
+  "edge_side_panel": {
+    "preferred_width": 480
   }
 }
