@@ -1,0 +1,19 @@
+{
+  "name": "agla-calculator",
+  "productName": "AGLA Calculator",
+  "version": "1.0.1",
+  "description": "Analytic Geometry and Linear Algebra calculator",
+  "author": "Lucas Jordão",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "copy-web": "node scripts/copy-web.mjs",
+    "start": "npm run copy-web && electron .",
+    "dist": "npm run copy-web && electron-builder --config electron-builder.config.cjs --win appx --x64 --arm64"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  }
+}

@@ -1,0 +1,49 @@
+name: Build Microsoft Store package (Electron)
+
+# Run by hand: Actions → "Build Microsoft Store package (Electron)" → Run workflow.
+# The three values come from Partner Center → Product management → Product identity.
+on:
+  workflow_dispatch:
+    inputs:
+      identity_name:
+        description: 'Package/Identity/Name (e.g. 12345Lucas.AGLACalculator)'
+        required: true
+      publisher:
+        description: 'Package/Identity/Publisher (starts with CN=)'
+        required: true
+      publisher_display_name:
+        description: 'Package/Properties/PublisherDisplayName'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  appx:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Test the web app
+        working-directory: .
+        run: npm test
+      - run: npm ci
+      - name: Build AppX packages (x64 and arm64)
+        env:
+          APPX_IDENTITY_NAME: ${{ inputs.identity_name }}
+          APPX_PUBLISHER: ${{ inputs.publisher }}
+          APPX_PUBLISHER_DISPLAY_NAME: ${{ inputs.publisher_display_name }}
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agla-calculator-store-packages
+          path: desktop/dist/*.appx
+          if-no-files-found: error

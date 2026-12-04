@@ -36,4 +36,14 @@ Ao publicar uma nova versão, troque o nome do cache em `sw.js` (`agla-shell-vX.
 1. Publique o site em HTTPS, por exemplo no GitHub Pages (`.nojekyll` já está incluído).
 2. A URL da política de privacidade é `<site>/privacy.html`.
 3. Em <https://www.pwabuilder.com>, informe a URL, confira o relatório do manifest e gere o pacote **Windows**. Use o Package ID, o Publisher e o Publisher display name do Partner Center.
-4. No Partner Center, reserve o nome **AGLA Calculator**. Opcionalmente, crie a listagem em pt-BR como "Calculadora GAAL". Depois envie o `.msixbundle` gerado, com capturas de tela, descrição e categoria Educação.
+4. No Partner Center, reserve o nome **AGLA Calculator** como "Aplicativo MSIX ou PWA". Opcionalmente, crie a listagem em pt-BR como "Calculadora GAAL". Depois envie o `.msixbundle` gerado, com capturas de tela, descrição e categoria Educação.
+
+### Alternativa: pacote Electron (sem o PWA Builder)
+
+A pasta `desktop/` embala o mesmo app web no Electron e gera pacotes `.appx` (x64 e arm64) para o mesmo produto do Partner Center. Use quando o empacotamento do PWA Builder estiver fora do ar.
+
+- O `electron-builder` só gera AppX no Windows. Por isso o pacote é feito pelo workflow **Build Microsoft Store package (Electron)** (`.github/workflows/store-appx.yml`), que roda numa máquina Windows do GitHub Actions.
+- Em **Actions → Build Microsoft Store package (Electron) → Run workflow**, informe os três valores de **Partner Center → Gerenciamento de produto → Identidade do produto**: `Package/Identity/Name`, `Package/Identity/Publisher` (começa com `CN=`) e `Package/Properties/PublisherDisplayName`. Ao terminar, baixe o artefato `agla-calculator-store-packages` e envie os dois `.appx` no Partner Center. A Store assina os pacotes, sem precisar de certificado.
+- A versão do pacote vem de `desktop/package.json` (`1.0.1` vira `1.0.1.0`). Cada novo envio precisa de uma versão maior. Para trocar depois pelo pacote PWA no mesmo produto, gere o pacote PWA com uma versão maior que a do Electron.
+- Os arquivos do app são copiados da raiz por `desktop/scripts/copy-web.mjs` e servidos pelo esquema `app://`. Os ícones dos blocos ficam em `desktop/build/appx/` e foram gerados pela API de imagens do PWA Builder a partir de `assets/icon-512.png`.
+- Para testar localmente: `cd desktop && npm install && npm start`.
