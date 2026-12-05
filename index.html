@@ -38,6 +38,7 @@
         <div class="nav-group-label">GRÁFICOS</div>
         <button type="button" data-mode="graph2d" class="nav-item"><span class="nav-icon">⌁</span><span class="nav-label">Gráfico 2D</span></button>
         <button type="button" data-mode="graph3d" class="nav-item"><span class="nav-icon">◇</span><span class="nav-label">Gráfico 3D</span></button>
+        <button type="button" data-mode="graphical-analysis" class="nav-item"><span class="nav-icon">∿</span><span class="nav-label">Análise Gráfica</span></button>
       </nav>
       
     </aside>
@@ -73,6 +74,24 @@
             <button class="key" data-action="toggle-sign">+/−</button><button class="key" data-input="0">0</button><button class="key" data-input=".">,</button><button class="key key-equals" data-action="equals">=</button>
           </div>
           <p class="keypad-footnote">Pressione <kbd>Enter</kbd> para calcular · <kbd>Esc</kbd> para limpar</p>
+        </div>
+      </section>
+      <section id="graphical-analysis-view" class="analysis-layout" aria-label="Análise gráfica" hidden>
+        <div class="section-card analysis-graph">
+          <div class="card-heading"><div><h2>Plano cartesiano</h2><p>Arraste para mover; use a roda para ampliar.</p></div><div class="graph-actions"><button type="button" id="analysis-fit" class="mini-button">Enquadrar</button><button type="button" id="analysis-reset-view" class="mini-button" title="Restaurar visualização">⟲</button></div></div>
+          <div class="plot-wrap"><svg id="analysis-plot" viewBox="0 0 640 360" role="img" aria-label="Plano cartesiano interativo"></svg></div>
+          <p id="analysis-cursor" class="graph-note">Coordenadas: —</p>
+        </div>
+        <div class="section-card analysis-panel">
+          <div class="card-heading"><div><h2>Expressões</h2><p>Equações, funções e pontos no mesmo plano.</p></div></div>
+          <div id="analysis-content">
+            <div id="analysis-expressions"></div>
+            <div class="analysis-actions"><button id="analysis-add" type="button" class="mini-button">+ Adicionar expressão</button><select id="analysis-example" aria-label="Exemplo de análise gráfica"><option value="">Exemplos…</option><option value="lines">Família de retas</option><option value="circle">Circunferência móvel</option><option value="parabola">Parábola</option><option value="ellipse">Elipse</option><option value="hyperbola">Hipérbole</option><option value="family">Família de cônicas</option><option value="rotated">Cônica rotacionada</option><option value="point">Ponto móvel</option><option value="shared">Parâmetro compartilhado</option></select></div>
+            <h3>Parâmetros</h3><div id="analysis-parameters"></div>
+            <h3>Interseções</h3><div id="analysis-intersections" aria-live="polite"></div>
+            <p class="graph-note">Relações entre retas, cônicas, circunferências e pontos são calculadas numericamente quando suportadas. Resultados aproximados.</p>
+            <p id="analysis-status" class="graph-note" role="status"></p>
+          </div>
         </div>
       </section>
       <section id="gaal-view" class="gaal-view" hidden>

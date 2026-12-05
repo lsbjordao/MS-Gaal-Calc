@@ -11,9 +11,11 @@ import {buildOperationSearchIndex} from './operation-search.js';
 import {mountOperationSearch} from './operation-search-ui.js';
 import {presentLineResult} from './result-presentation.js';
 import {linearSystemFromEquations,discussParametricSystem,cramerRule} from './parameters.js';
+import {mountGraphicalAnalysis} from './graphical-analysis-ui.js';
 
 const $=id=>document.getElementById(id);
 const baseModes={standard:['Padrão','Aritmética'],scientific:['Científica','Expressões'],vectors:['Vetores','ℝ² e ℝ³'],matrices:['Matrizes','Álgebra linear'],systems:['Sistemas lineares','Eliminação e soluções'],geometry:['Geometria analítica','Pontos, retas e planos'],transform:['Transformações 2D','Matrizes e vetores'],graph2d:['Gráfico 2D','Plano cartesiano'],graph3d:['Gráfico 3D','Espaço cartesiano']};
+baseModes['graphical-analysis']=['Análise Gráfica','Equações, pontos e parâmetros interativos'];
 const field=(label,defaultValue,help='',wide=false)=>({label,defaultValue,help,wide});
 const fields={
  vectors:{a:field('Vetor u','3, 4','Separe componentes por vírgula'),b:field('Vetor v','2, 1','Use ponto para casas decimais'),c:field('Vetor w','1, 1','Usado no produto misto')},
@@ -167,14 +169,21 @@ function transformScene(T,v,transformed=null){const e1=M.matvec(T,[1,0]),e2=M.ma
 
 const state={mode:'standard',expression:'',ans:0,ansExact:null,ansExactInput:null,memory:null,selected:{},values:{},scene:null,graph:'2d',plotView:{scale:1,offsetX:0,offsetY:0},calcError:'',lastResult:null};
 const app3d=new Plot3D($('plot-3d'));
+const graphicalAnalysis=mountGraphicalAnalysis({openConic:coefficients=>{
+ const [a,b,c,d,e,f]=coefficients;
+ const equation=`(${a})*x^2+(${b})*x*y+(${c})*y^2+(${d})*x+(${e})*y+(${f})=0`;
+ state.selected.conics='analyze';
+ state.values.conics={...Object.fromEntries(Object.entries(fields.conics).map(([key,field])=>[key,field.defaultValue])),equation};
+ setMode('conics');
+}});
 let toastTimer=null,installPrompt=null;
 const persist=()=>{try{localStorage.setItem('gaal-mode-v1',state.mode);}catch{}};
 try{localStorage.removeItem('gaal-history-v1');}catch{}
 const safeText=(v)=>typeof v==='string'?v:M.formatValue(v);
 const formatDisplay=n=>Number(n).toLocaleString(locale,{maximumFractionDigits:10});
 function toast(message){const el=$('toast');el.textContent=tr(message);el.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('visible'),2800);}
-function setMode(mode){if(!baseModes[mode])return;state.mode=mode;state.scene=null;state.plotView={scale:1,offsetX:0,offsetY:0};$('mode-title').textContent=tr(baseModes[mode][0]);const calculator=['standard','scientific'].includes(mode);$('calculator-view').hidden=!calculator;$('gaal-view').hidden=calculator;$('scientific-tools').hidden=mode!=='scientific';
- document.querySelectorAll('[data-mode]').forEach(b=>{let on=b.dataset.mode===mode;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});$('sidebar').classList.remove('is-mobile-open');if(!calculator){initMode(mode);}
+function setMode(mode){if(!baseModes[mode])return;state.mode=mode;state.scene=null;state.plotView={scale:1,offsetX:0,offsetY:0};$('mode-title').textContent=tr(baseModes[mode][0]);const calculator=['standard','scientific'].includes(mode),analysis=mode==='graphical-analysis';$('calculator-view').hidden=!calculator;$('gaal-view').hidden=calculator||analysis;$('graphical-analysis-view').hidden=!analysis;$('scientific-tools').hidden=mode!=='scientific';
+ document.querySelectorAll('[data-mode]').forEach(b=>{let on=b.dataset.mode===mode;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});$('sidebar').classList.remove('is-mobile-open');if(analysis)graphicalAnalysis.activate();else if(!calculator)initMode(mode);
  persist();}
 function initMode(mode){let cfg=fields[mode],last=state.values[mode]||{};$('input-heading').textContent=tr(mode==='graph3d'?'Objetos em ℝ³':mode==='graph2d'?'Objetos em ℝ²':'Dados de entrada');$('input-subtitle').textContent=tr('Use ponto nos decimais e vírgula entre componentes.');
  const root=$('input-fields');root.replaceChildren();for(const [name,def] of Object.entries(cfg)){const wrapper=document.createElement('div');wrapper.dataset.field=name;wrapper.className='field'+(def.wide?' span-2':'');const label=document.createElement('label');label.textContent=tr(def.label);label.htmlFor=`data-${name}`;const large=def.wide;const control=document.createElement(def.options?'select':large?'textarea':'input');control.id=`data-${name}`;if(def.options)for(const [value,text] of def.options){const option=document.createElement('option');option.value=value;option.textContent=tr(text);control.append(option);}control.value=last[name]??def.defaultValue;control.spellcheck=false;if(large)control.rows=name==='expression'?1:name==='equations'?4:2;else control.autocomplete='off';control.addEventListener('input',()=>{state.values[mode]={...(state.values[mode]||{}),[name]:control.value};if(mode==='conics'&&name==='metricType'&&state.selected[mode]==='metricRelations'){updateOperations();calculate(false);}});wrapper.append(label,control);if(def.help){const hint=document.createElement('span');hint.className='field-help';hint.textContent=tr(def.help);wrapper.append(hint);}root.append(wrapper);}
@@ -288,6 +297,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installProm
 $('install-button').addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('install-button').hidden=true;});
 window.addEventListener('appinstalled',()=>{$('install-button').hidden=true;toast('Aplicativo instalado');});
 document.addEventListener('keydown',e=>{
+ if(state.mode==='graphical-analysis')return;
  const target=e.target;const typing=target instanceof HTMLInputElement||target instanceof HTMLTextAreaElement||target instanceof HTMLSelectElement||target.isContentEditable;
  if(typing){if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();calculate();}else if(e.key==='Enter'&&target instanceof HTMLInputElement){e.preventDefault();calculate();}return;}
  if(e.key==='Escape'){if(['standard','scientific'].includes(state.mode)){e.preventDefault();numAction('clear');}else if($('sidebar').classList.contains('is-mobile-open'))$('sidebar').classList.remove('is-mobile-open');return;}

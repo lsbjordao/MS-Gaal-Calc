@@ -39,3 +39,15 @@ test('rótulos, ajudas e operações dos modos de estudo têm tradução',()=>{
  }
  assert.deepEqual(missing,[]);
 });
+
+test('mensagens da análise gráfica têm tradução',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const source=await readFile(new URL('../src/graphical-analysis.js',import.meta.url),'utf8');
+ const messages=[...source.matchAll(/fail\('([^']+)'\)/g)].map(m=>m[1]);
+ assert.ok(messages.length>5);
+ assert.deepEqual(messages.filter(text=>tr(text)===text),[]);
+ assert.equal(tr('Análise Gráfica'),'Graphical Analysis');
+ assert.equal(tr('Parâmetro k'),'Parameter k');
+ assert.equal(tr('Símbolo inválido: $.'),'Invalid symbol: $.');
+ assert.equal(tr('Sem interseção real'),'No real intersection');
+});

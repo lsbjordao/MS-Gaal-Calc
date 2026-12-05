@@ -16,6 +16,17 @@ Cada atualização enviada à branch `main` é publicada automaticamente pelo Gi
 - Os motores de cálculo (`src/*.js`) continuam escrevendo em português. A tradução acontece só na apresentação: `src/i18n.js` passa cada texto exibido por `tr()`, que consulta `src/i18n-en.js` (frases exatas e modelos com lacunas `{0}`, `{1}`…).
 - **Ao criar ou alterar uma mensagem em português**, acrescente a frase correspondente em `src/i18n-en.js`. Sem ela, o texto aparece em português também na interface em inglês. `tests/i18n.test.mjs` verifica as lacunas e os rótulos dos modos.
 
+## Análise Gráfica
+
+Em **Gráficos → Análise Gráfica** (`?mode=graphical-analysis`), adicione equações ou pontos para explorá-los no mesmo plano. Por exemplo, `y=mx+b`, `x^2+y^2=4` e `P=(a,b)` criam controles compartilhados para os parâmetros de uma letra. Retas e cônicas aceitam multiplicação implícita e os dois membros, como `8y^2+32y=2x+8`. Funções explícitas como `y=sin(x)` e `y=1/x` também são desenhadas. Use ponto nos decimais.
+
+- Cada parâmetro tem slider e campo numérico. Em **Configurar**, ajuste limites e incremento.
+- Em **Propriedades aproximadas**, veja os elementos de uma cônica e escolha quais desenhar. **Abrir em Cônicas** leva os coeficientes numéricos para o modo Cônicas sem apagar a cena.
+- Interseções reta–reta, reta–cônica e circunferência–circunferência, e a distância ponto–reta, são calculadas numericamente, com a equação substituída e o discriminante quando houver.
+- Arraste para deslocar e use a roda para zoom. A cena fica salva em `localStorage` (`gaal-graphical-analysis-v1`).
+
+Ainda não há interseção entre cônicas arbitrárias, equações implícitas não quadráticas nem curvas paramétricas. A aba veio de `calculadora-gaal` sem o botão **Explorar graficamente** do banco de exercícios, que não existe aqui. O motor (`src/graphical-analysis.js`) escreve em português e a interface (`src/graphical-analysis-ui.js`) traduz pelo `tr()`.
+
 ## Busca
 
 A busca (Ctrl+K) aceita termos em PT e EN. As palavras-chave dos exercícios removidos foram mantidas em `src/operation-search.js` (`exerciseTerms`), sem enunciados nem números de questão, para que continuem levando às operações certas.

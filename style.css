@@ -60,6 +60,22 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg)}
 
 /* A lupa mantém o cabeçalho disponível mesmo quando Instalar está oculto. */
 .workspace-header{position:relative;flex:none}
+
+.analysis-layout{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:minmax(0,2fr) minmax(290px,1fr);align-items:start;gap:14px;padding:4px 16px 20px}
+.analysis-graph,.analysis-panel{min-width:0}.analysis-panel h3{font-size:13px;margin:18px 0 8px}
+.analysis-expression{margin-bottom:8px}.analysis-expression-controls{display:flex;align-items:center;gap:5px}
+.analysis-expression-controls input[type=text]{min-width:0;flex:1;border:1px solid #999;border-radius:4px;padding:8px}
+.analysis-expression-controls input[type=color]{width:30px;height:30px;border:0;background:transparent;padding:0}
+.analysis-expression-message{font-size:11px;color:#7a3d18;min-height:1em;overflow-wrap:anywhere}
+.analysis-actions{display:flex;gap:6px;flex-wrap:wrap}.analysis-actions select{max-width:100%;font:inherit;font-size:12px}
+.analysis-parameter{padding:8px 0;border-bottom:1px solid #ddd}.analysis-parameter-label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.analysis-parameter-label input[type=range]{min-width:50px;flex:1}.analysis-parameter-label input[type=number]{width:70px}
+.analysis-bound{display:inline-flex;flex-direction:column;gap:3px;margin:6px 6px 0 0;font-size:11px}.analysis-bound input{width:75px}
+.analysis-parameter details summary{font-size:11px;cursor:pointer;margin-top:5px}
+.analysis-properties{font-size:11px;margin:4px 0}.analysis-properties summary{cursor:pointer}.analysis-properties div{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.analysis-elements{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.analysis-elements label{display:flex;align-items:center;gap:3px}
+#analysis-intersections{font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:850px){.analysis-layout{grid-template-columns:minmax(0,1fr);padding:4px 10px 16px}}
 .title-area{min-width:0}
 .title-area h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .operation-search{position:relative;z-index:90;flex:none}

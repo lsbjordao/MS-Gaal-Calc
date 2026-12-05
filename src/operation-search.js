@@ -2,6 +2,7 @@
 const aliases={
  'standard/':'aritmetica contas soma subtracao multiplicacao divisao',
  'scientific/':'racionalizar racionalizacao racionalizado fracoes fracao raiz raizes radicais sqrt seno cosseno tangente logaritmo',
+ 'graphical-analysis/':'analise grafica funcoes equacoes implicitas plano cartesiano sliders parametros interativos tangencia intersecao',
  'vectors/norm':'modulo modulos comprimento tamanho norma',
  'vectors/unit':'versor unitario normalizar normalizacao',
  'vectors/dot':'produto escalar ortogonal ortogonais ortogonalidade perpendicular perpendicularidade',
@@ -74,6 +75,7 @@ const exerciseTerms={
 const englishTerms={
  'standard/':'arithmetic basic sum add subtract multiply divide',
  'scientific/':'rationalize rationalization fraction root radical sqrt sine cosine tangent logarithm log',
+ 'graphical-analysis/':'graphical analysis graphing graph functions implicit equations sliders interactive parameters tangency intersection',
  'vectors/vadd':'add sum vectors','vectors/vsub':'subtract difference vector AB endpoints',
  'vectors/norm':'magnitude length size norm modulus',
  'vectors/unit':'unit vector normalize normalization versor',
