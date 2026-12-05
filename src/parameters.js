@@ -208,7 +208,9 @@ export function solveTangentParameter(conic,line,symbol='k'){
   const at=[A,B,Cc,D,E,F].map(numbers),lineAt=[a,b,c].map(numbers);
   try{
    const scene=analyzeConic(at.map(String)).scene;
+   // view '2d': sem ela, o app escolhe o gráfico 3D, que exige xyz em cada ponto.
    result.scene={...scene,lines:[...(scene.lines??[]),{a:lineAt[0],b:lineAt[1],c:lineAt[2]}],points:[...(scene.points??[]),{name:'T',xy:[first.x.toNumber(),first.y.toNumber()]}]};
+   result.view='2d';
   }catch{}
  }
  return result;

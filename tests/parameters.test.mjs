@@ -140,3 +140,25 @@ test('parâmetro para a reta ser tangente à cônica',async()=>{
  assert.throws(()=>solveTangentParameter('x^2+y^2=1','y=x^2+k','k'),/1º grau/);
  assert.throws(()=>solveTangentParameter('x^2+y^2=1','y=x+k','x'),/diferente de x e y/);
 });
+
+test('reta tangente: a cena é desenhada no gráfico 2D', async()=>{
+ const {solveTangentParameter}=await import('../src/parameters.js');
+ const r=solveTangentParameter('8y^2+32y=2x+8','x-4y+k=0','k');
+ assert.ok(r.scene);
+ assert.equal(r.view,'2d');
+});
+
+// O app escolhe o gráfico 3D quando a operação não informa a vista e algum ponto
+// não tem z = 0; o desenho 3D lê p.xyz e falhava com "v is not iterable".
+test('cenas sem vista 2D têm coordenadas xyz em todos os pontos', async()=>{
+ const {STUDY_MODES}=await import('../src/study.js');
+ const {OPERATION_EXAMPLES}=await import('../src/examples.js');
+ for(const [mode,config] of Object.entries(STUDY_MODES))for(const operation of config.operations){
+  const raw=Object.fromEntries(Object.entries(config.fields).map(([key,field])=>[key,field.defaultValue]));
+  Object.assign(raw,OPERATION_EXAMPLES[mode]?.[operation.id]??{});
+  let out;try{out=operation.run(raw);}catch{continue;}
+  if(!out?.scene||out.view==='2d')continue;
+  for(const item of [...(out.scene.points??[]),...(out.scene.vectors??[])])
+   assert.ok(Array.isArray(item.xyz),`${mode}/${operation.id}: ${item.name} sem xyz`);
+ }
+});
