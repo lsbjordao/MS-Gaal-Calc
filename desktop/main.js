@@ -1,9 +1,11 @@
 // Electron shell for the Microsoft Store build of AGLA Calculator.
 // The web app is copied into ./web by scripts/copy-web.mjs and served from the
 // app:// scheme, because Chromium refuses ES module scripts over file://.
-const {app, BrowserWindow, Menu, protocol, net, shell} = require('electron');
+const {app, BrowserWindow, Menu, nativeTheme, protocol, net, shell} = require('electron');
+const fs = require('node:fs');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
+const {stepZoom, zoomDirection, savedZoom} = require('./zoom.js');
 
 const WEB_ROOT = path.join(__dirname, 'web');
 const ORIGIN = 'app://agla';
@@ -22,13 +24,41 @@ function serveWebFile(request) {
   return net.fetch(pathToFileURL(file).toString());
 }
 
+// Zoom: Ctrl +, Ctrl −, Ctrl 0 and Ctrl + mouse wheel, remembered between sessions.
+const zoomFile = () => path.join(app.getPath('userData'), 'zoom.json');
+function readZoom() {
+  try {
+    return savedZoom(fs.readFileSync(zoomFile(), 'utf8'));
+  } catch {
+    return 1;
+  }
+}
+function setupZoom(contents) {
+  let factor = readZoom();
+  const apply = next => {
+    factor = next;
+    contents.setZoomFactor(factor);
+    try {
+      fs.writeFileSync(zoomFile(), JSON.stringify({zoomFactor: factor}));
+    } catch {}
+  };
+  contents.on('did-finish-load', () => contents.setZoomFactor(factor));
+  contents.on('before-input-event', (event, input) => {
+    const direction = zoomDirection(input);
+    if (direction === null) return;
+    event.preventDefault();
+    apply(stepZoom(factor, direction));
+  });
+  contents.on('zoom-changed', (event, direction) => apply(stepZoom(factor, direction === 'in' ? 1 : -1)));
+}
+
 function createWindow() {
   const win = new BrowserWindow({
     width: 1280,
     height: 800,
     minWidth: 360,
     minHeight: 480,
-    backgroundColor: '#f3f3f3',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#202020' : '#f3f3f3',
     title: 'AGLA Calculator',
     icon: path.join(WEB_ROOT, 'assets', 'icon-512.png'),
     autoHideMenuBar: true,
@@ -36,6 +66,7 @@ function createWindow() {
     webPreferences: {contextIsolation: true, sandbox: true, spellcheck: false},
   });
   win.once('ready-to-show', () => win.show());
+  setupZoom(win.webContents);
 
   // Anything outside the bundled app opens in the user's browser.
   win.webContents.setWindowOpenHandler(({url}) => {

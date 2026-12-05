@@ -10,7 +10,7 @@ module.exports = {
   appId: 'io.github.lsbjordao.agla',
   productName: 'AGLA Calculator',
   directories: {output: 'dist', buildResources: 'build'},
-  files: ['main.js', 'web/**/*', 'package.json'],
+  files: ['main.js', 'zoom.js', 'web/**/*', 'package.json'],
   win: {icon: 'build/icon.png'},
   appx: {
     identityName: required('APPX_IDENTITY_NAME'),
