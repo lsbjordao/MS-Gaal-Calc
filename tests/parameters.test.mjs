@@ -130,7 +130,12 @@ test('parâmetro para a reta ser tangente à cônica',async()=>{
  const r=solveTangentParameter('8y^2+32y=2x+8','x-4y+k=0','k');
  assert.equal(r.exactText,'k = 13');
  assert.deepEqual(r.extra.pontosDeTangencia,['(-19, -3/2)']);
- assert.ok(r.extra.steps.some(s=>s.includes('[(8)]·y² + [(24)]·y + [(2)·k + (-8)]')));
+ assert.deepEqual(r.extra.steps.slice(0,4),[
+  'Da reta: x = 4y − k.',
+  'Substituindo na cônica: 8y² + 24y + 2k − 8 = 0, com a = 8, b = 24 e c = 2k − 8.',
+  'Tangência: raiz dupla, ou seja, Δ = b² − 4ac = 0. Δ = 24² − 4·8·(2k − 8) = −64k + 832.',
+  'Com k = 13: y = −b/(2a) = −3/2; ponto de tangência (−19, −3/2).'
+ ]);
  assert.ok(r.scene.points.some(p=>p.name==='T'));
  assert.equal(solveTangentParameter('x^2+y^2=4','y=k','k').exactText,'k = -2 ou k = 2');
  assert.equal(solveTangentParameter('y=x^2','y=2x+k','k').exactText,'k = -1');
@@ -161,4 +166,22 @@ test('cenas sem vista 2D têm coordenadas xyz em todos os pontos', async()=>{
   for(const item of [...(out.scene.points??[]),...(out.scene.vectors??[])])
    assert.ok(Array.isArray(item.xyz),`${mode}/${operation.id}: ${item.name} sem xyz`);
  }
+});
+
+test('passo a passo escreve os polinômios como no papel', async()=>{
+ const {solveVectorParameter:f,solveNormParameter:n,directedCombination:d}=await import('../src/parameters.js');
+ const equation=r=>r.extra.steps.find(s=>/ = 0\.$/.test(s)&&!/:/.test(s));
+ assert.equal(equation(f('orthogonal','k,1,0','2,1,0','','','k')),'2k + 1 = 0.');
+ assert.equal(equation(f('orthogonal','k,1,0','-1,2,0','','','k')),'−k + 2 = 0.');
+ assert.equal(equation(f('orthogonal','k,1,0','1+sqrt(2),-1,0','','','k')),'(1 + √2)k − 1 = 0.');
+ assert.equal(equation(f('orthogonal','sqrt(3)*k,1,0','2,sqrt(3),0','','','k')),'2√3·k + √3 = 0.');
+ assert.deepEqual(n('k,10,6','-5,0,12','2','k').extra.steps.slice(0,4),[
+  '‖v‖ = √((−5)² + 0² + 12²) = √169 = 13.',
+  'Condição: ‖u‖ = ‖v‖ + 2 = 15.',
+  '‖u‖² = k² + 136.',
+  'Elevando os dois lados ao quadrado: k² + 136 = 225, ou seja, k² − 89 = 0.'
+ ]);
+ assert.ok(n('k,0,0','3,4,0','-3','k').extra.steps.includes('Condição: ‖u‖ = ‖v‖ − 3 = 2.'));
+ assert.equal(d('-1,0,2','1,1,1','4*sqrt(3)','positive','1/2','-3').extra.steps.at(-1).startsWith('w = (1/2)u − 3v = '),true);
+ assert.equal(d('-1,0,2','1,1,1','4*sqrt(3)','positive','0','1').extra.steps.at(-1).startsWith('w = v = '),true);
 });

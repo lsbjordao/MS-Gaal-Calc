@@ -1146,7 +1146,7 @@ export const EN={
  "A reta deve ser do 1º grau em x e y.":"The line must be of degree 1 in x and y.",
  "Para isolar uma variável, o coeficiente de x ou de y na reta deve ser um número não nulo.":"To isolate a variable, the coefficient of x or y in the line must be a nonzero number.",
  "Da reta: {0}.":"From the line: {0}.",
- "Substituindo na cônica: {0} = 0.":"Substituting into the conic: {0} = 0.",
+ "Substituindo na cônica: {0} = 0, com a = {1}, b = {2} e c = {3}.":"Substituting into the conic: {0} = 0, with a = {1}, b = {2} and c = {3}.",
  "O coeficiente de {0}² é zero: a reta tem a direção do eixo (parábola) ou de uma assíntota (hipérbole) e corta a cônica em no máximo um ponto, sem tangenciar.":"The coefficient of {0}² is zero: the line has the direction of the axis (parabola) or of an asymptote (hyperbola) and meets the conic in at most one point, without being tangent.",
  "Tangência: raiz dupla, ou seja, Δ = b² − 4ac = 0. Δ = {0}.":"Tangency: a double root, that is, Δ = b² − 4ac = 0. Δ = {0}.",
  "Δ = 0 para todo valor do parâmetro: a reta é sempre tangente (ou a equação é degenerada).":"Δ = 0 for every value of the parameter: the line is always tangent (or the equation is degenerate).",

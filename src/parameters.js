@@ -79,7 +79,32 @@ const psub=(a,b)=>padd(a,pscale(b,O.neg()));
 const pmul=(a,b)=>{let r=new Map();for(const [ka,va] of a)for(const [kb,vb] of b)r=padd(r,new Map([[String(Number(ka)+Number(kb)),va.mul(vb)]]));return r;};
 const peval=(a,x)=>[...a].reduce((sum,[k,v])=>sum.add(v.mul(x.pow(Number(k)))),Z);
 const pdot=(a,b)=>a.reduce((sum,x,i)=>padd(sum,pmul(x,b[i])),new Map());
-const ptext=(a,symbol)=>[...a].sort(([a],[b])=>Number(b)-Number(a)).map(([k,v])=>`(${v})${k==='0'?'':`·${symbol}${k==='1'?'':`^${k}`}`}`).join(' + ')||'0';
+// Texto dos polinômios como no papel: 2k + 1, −k², (1/4)m² − 3/4, (2k − 8)y.
+const SUPERSCRIPT={2:'²',3:'³',4:'⁴'};
+const minus=text=>String(text).replace(/-/g,'−');
+const power=(name,k)=>Number(k)===0?'':Number(k)===1?name:name+(SUPERSCRIPT[k]??`^${k}`);
+/** Parcela c·nome com o sinal separado: {neg, body}. */
+function term(c,name){
+ const neg=c.sign()<0,abs=minus((neg?c.neg():c).toString());
+ // 1 + √2 é uma parcela só: k − (1 + √2), e não k − 1 + √2.
+ if(/\s[+−]\s/.test(abs))return {neg,body:`(${abs})${name}`};
+ if(!name)return {neg,body:abs};
+ if(abs==='1')return {neg,body:name};
+ return {neg,body:/^\d+$/.test(abs)?abs+name:/^\d*√\d+$/.test(abs)?`${abs}·${name}`:`(${abs})${name}`};
+}
+const joinTerms=terms=>terms.length?terms.map((t,i)=>i===0?(t.neg?'−':'')+t.body:(t.neg?' − ':' + ')+t.body).join(''):'0';
+const pterms=(a,symbol)=>[...a].sort(([x],[y])=>Number(y)-Number(x)).map(([k,v])=>term(v,power(symbol,k)));
+const ptext=(a,symbol)=>joinTerms(pterms(a,symbol));
+/** Combinação de polinômios no parâmetro multiplicados por nomes: [[4,'y'],[−k,'']] → 4y − k. */
+function ptermsBy(parts,symbol){
+ return joinTerms(parts.filter(([poly])=>poly.size).flatMap(([poly,name])=>{
+  if(!name)return pterms(poly,symbol);
+  if([...poly.keys()].every(k=>k==='0'))return [term(poly.get('0'),name)];
+  return [{neg:false,body:`(${ptext(poly,symbol)})${name}`}];
+ }));
+}
+/** Fator para um produto: entre parênteses se não for um número simples não negativo ou um termo único positivo. */
+const factor=(poly,symbol)=>{const text=ptext(poly,symbol);return /^[\w√²³⁴]+$/.test(text)?text:`(${text})`;};
 function rootsOf(poly){
  if([...poly.keys()].some(k=>Number(k)>2))fail('A condição resultante excede o grau 2 suportado.');
  const a=poly.get('2')||Z,b=poly.get('1')||Z,c=poly.get('0')||Z;
@@ -141,16 +166,16 @@ export function solveNormParameter(u,v,offset,symbol='k'){
  if(String(v??'').trim()){
   let V;try{V=vectorCells(v).map(cell=>scalar(cell));}catch(error){if(error instanceof GaalError&&!/vetor com duas ou três/.test(error.message))fail('O vetor v deve ter componentes numéricas; o parâmetro só pode aparecer em u.');throw error;}
   const squared=V.reduce((sum,x)=>sum.add(x.mul(x)),Z),norm=Exact.sqrt(squared);
-  steps.push(`‖v‖ = √(${V.map(x=>`(${x})²`).join(' + ')}) = √${squared} = ${norm}.`);
+  steps.push(`‖v‖ = √(${V.map(x=>x.sign()<0?`(${minus(x)})²`:`${x}²`).join(' + ')}) = √${squared} = ${norm}.`);
   target=norm.add(c);
-  steps.push(c.isZero()?`Condição: ‖u‖ = ‖v‖ = ${target}.`:`Condição: ‖u‖ = ‖v‖ + (${c}) = ${target}.`);
- }else{target=c;steps.push(`Condição: ‖u‖ = ${target}.`);}
+  steps.push(c.isZero()?`Condição: ‖u‖ = ‖v‖ = ${minus(target)}.`:`Condição: ‖u‖ = ‖v‖ ${c.sign()<0?'−':'+'} ${minus(c.sign()<0?c.neg():c)} = ${minus(target)}.`);
+ }else{target=c;steps.push(`Condição: ‖u‖ = ${minus(target)}.`);}
  if(target.sign()<0){steps.push('Um módulo nunca é negativo, então nenhum valor do parâmetro serve.');return parameterResponse('norm',symbol,{classification:'none',roots:[]},steps);}
  const squaredU=pdot(U,U),squaredTarget=target.mul(target),equation=psub(squaredU,pconstant(squaredTarget));
  steps.push(`‖u‖² = ${ptext(squaredU,symbol)}.`);
- steps.push(`Elevando os dois lados ao quadrado: ${ptext(squaredU,symbol)} = ${squaredTarget}, ou seja, ${ptext(equation,symbol)} = 0.`);
+ steps.push(`Elevando os dois lados ao quadrado: ${ptext(squaredU,symbol)} = ${minus(squaredTarget)}, ou seja, ${ptext(equation,symbol)} = 0.`);
  const a=equation.get('2'),b=equation.get('1');
- if(a&&!b){const square=(equation.get('0')||Z).neg().div(a);steps.push(`${symbol}² = ${square}.`);}
+ if(a&&!b){const square=(equation.get('0')||Z).neg().div(a);steps.push(`${symbol}² = ${minus(square)}.`);}
  return parameterResponse('norm',symbol,rootsOf(equation),steps);
 }
 /**
@@ -173,25 +198,24 @@ export function solveTangentParameter(conic,line,symbol='k'){
  // Isola uma variável de coeficiente numérico; prefere coeficiente ±1 (x = 4y − k em vez de y = x/4 + k/4).
  const usable=poly=>isConstant(poly)&&!value(poly).isZero(),unit=poly=>usable(poly)&&value(poly).mul(value(poly)).sub(O).isZero();
  const isolateY=usable(b)&&(unit(b)||!unit(a));
- const linear=parts=>parts.filter(([poly])=>poly.size).map(([poly,name])=>isConstant(poly)&&value(poly).sub(O).isZero()&&name?name:`${ptext(poly,symbol)}${name?`·${name}`:''}`).join(' + ')||'0';
- if(isolateY){
+  if(isolateY){
   const inv=O.div(value(b)).neg();variable='x';px=new Map();dx=pconstant(O);py=pscale(c,inv);dy=pscale(a,inv);
-  steps.push(`Da reta: y = ${linear([[dy,'x'],[py,'']])}.`);
+  steps.push(`Da reta: y = ${ptermsBy([[dy,'x'],[py,'']],symbol)}.`);
  }else if(usable(a)){
   const inv=O.div(value(a)).neg();variable='y';py=new Map();dy=pconstant(O);px=pscale(c,inv);dx=pscale(b,inv);
-  steps.push(`Da reta: x = ${linear([[dx,'y'],[px,'']])}.`);
+  steps.push(`Da reta: x = ${ptermsBy([[dx,'y'],[px,'']],symbol)}.`);
  }else fail('Para isolar uma variável, o coeficiente de x ou de y na reta deve ser um número não nulo.');
  const m=pmul,sum=(...terms)=>terms.reduce((acc,t)=>padd(acc,t),new Map());
  const qa=sum(m(A,m(dx,dx)),m(B,m(dx,dy)),m(Cc,m(dy,dy)));
  const qb=sum(pscale(m(A,m(px,dx)),T),m(B,padd(m(px,dy),m(py,dx))),pscale(m(Cc,m(py,dy)),T),m(D,dx),m(E,dy));
  const qc=sum(m(A,m(px,px)),m(B,m(px,py)),m(Cc,m(py,py)),m(D,px),m(E,py),F);
- steps.push(`Substituindo na cônica: [${ptext(qa,symbol)}]·${variable}² + [${ptext(qb,symbol)}]·${variable} + [${ptext(qc,symbol)}] = 0.`);
+ steps.push(`Substituindo na cônica: ${ptermsBy([[qa,`${variable}²`],[qb,variable],[qc,'']],symbol)} = 0, com a = ${ptext(qa,symbol)}, b = ${ptext(qb,symbol)} e c = ${ptext(qc,symbol)}.`);
  if(!qa.size){
   steps.push(`O coeficiente de ${variable}² é zero: a reta tem a direção do eixo (parábola) ou de uma assíntota (hipérbole) e corta a cônica em no máximo um ponto, sem tangenciar.`);
   return parameterResponse('tangent',symbol,{classification:'none',roots:[]},steps);
  }
  const delta=psub(m(qb,qb),pscale(m(qa,qc),Exact.rational(4n)));
- steps.push(`Tangência: raiz dupla, ou seja, Δ = b² − 4ac = 0. Δ = ${ptext(delta,symbol)}.`);
+ steps.push(`Tangência: raiz dupla, ou seja, Δ = b² − 4ac = 0. Δ = ${factor(qb,symbol)}² − 4·${factor(qa,symbol)}·${factor(qc,symbol)} = ${ptext(delta,symbol)}.`);
  const solution=rootsOf(delta);
  if(solution.classification==='all')fail('Δ = 0 para todo valor do parâmetro: a reta é sempre tangente (ou a equação é degenerada).');
  const valid=[],points=[];
@@ -199,7 +223,7 @@ export function solveTangentParameter(conic,line,symbol='k'){
   const qaValue=peval(qa,root);
   if(qaValue.isZero()){steps.push(`${symbol} = ${root} anula o coeficiente de ${variable}², então não há raiz dupla: descartado.`);continue;}
   const t=peval(qb,root).neg().div(T.mul(qaValue)),x=peval(px,root).add(peval(dx,root).mul(t)),y=peval(py,root).add(peval(dy,root).mul(t));
-  steps.push(`Com ${symbol} = ${root}: ${variable} = −b/(2a) = ${t}; ponto de tangência (${x}, ${y}).`);
+  steps.push(`Com ${symbol} = ${minus(root)}: ${variable} = −b/(2a) = ${minus(t)}; ponto de tangência (${minus(x)}, ${minus(y)}).`);
   valid.push(root);points.push({root,x,y});
  }
  const result=parameterResponse('tangent',symbol,{classification:valid.length?'finite':'none',roots:valid},steps,{pontosDeTangencia:points.map(p=>`(${p.x}, ${p.y})`)});
@@ -238,7 +262,7 @@ export function solveDeterminantParameter(matrix,symbol='k',target='0'){
  const t=scalar(target);
  steps.push(`det = ${ptext(det,symbol)}.`);
  const equation=psub(det,pconstant(t));
- steps.push(t.isZero()?`Sem inversa ⇔ det = 0: ${ptext(equation,symbol)} = 0.`:`det = ${t}: ${ptext(equation,symbol)} = 0.`);
+ steps.push(t.isZero()?`Sem inversa ⇔ det = 0: ${ptext(equation,symbol)} = 0.`:`det = ${minus(t)}: ${ptext(equation,symbol)} = 0.`);
  const degree=Math.max(0,...[...equation.keys()].map(Number));
  if(degree>2)fail(`O determinante gera uma equação de grau ${degree} em ${symbol}; esta operação resolve até o 2º grau.`);
  const solution=rootsOf(equation);
@@ -439,5 +463,5 @@ export function directedCombination(u,direction,magnitude,sign,alpha,beta){
  if(!['positive','negative'].includes(sign))fail('Selecione o sinal positivo ou negativo da componente z.');if(D[2].isZero())fail('A direção tem componente z nula e não satisfaz o sinal solicitado.');
  const norm=Exact.sqrt(norm2);let factor=length.div(norm);if(D[2].sign()!==(sign==='positive'?1:-1))factor=factor.neg();
  const V=D.map(x=>x.mul(factor)),a=scalar(alpha),b=scalar(beta),W=U.map((x,i)=>a.mul(x).add(b.mul(V[i]))),show=v=>'['+v.map(x=>x.toString()).join(', ')+']';
- return {value:W.map(x=>x.toNumber()),exactText:show(W),exactInput:W.map(x=>x.toExpression()).join(', '),note:'Vetor paralelo à direção, com módulo e sinal da componente z informados.',extra:{steps:[`v = t·${show(D)}.`,`||v|| = |t|·√(${norm2}) = ${length}; a condição sobre z determina t = ${factor}.`,`v = ${show(V)}.`,`w = (${a})u + (${b})v = ${show(W)}.`],directedVector:V.map(x=>x.toNumber()),exactDirectedVector:show(V)}};
+ return {value:W.map(x=>x.toNumber()),exactText:show(W),exactInput:W.map(x=>x.toExpression()).join(', '),note:'Vetor paralelo à direção, com módulo e sinal da componente z informados.',extra:{steps:[`v = t·${show(D)}.`,`||v|| = |t|·√(${norm2}) = ${length}; a condição sobre z determina t = ${factor}.`,`v = ${show(V)}.`,`w = ${joinTerms([term(a,'u'),term(b,'v')].filter((_,i)=>![a,b][i].isZero()))} = ${show(W)}.`],directedVector:V.map(x=>x.toNumber()),exactDirectedVector:show(V)}};
 }
