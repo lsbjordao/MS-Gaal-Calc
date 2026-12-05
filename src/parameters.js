@@ -35,8 +35,13 @@ function linearReduce(equations,n){
 }
 export function linearSystemFromEquations(text){
  const equations=String(text??'').split(/;|\n/).map(x=>x.trim()).filter(Boolean);if(!equations.length||equations.length>40)fail('Informe de uma a quarenta equações.');
- const names=identifiers(text);if(names.some(x=>!['x','y','z'].includes(x)))fail('Use somente as incógnitas x, y e z.');
- const variables=['x','y','z'].filter(x=>names.includes(x));if(!variables.length)fail('Informe pelo menos uma incógnita x, y ou z.');
+ // Incógnitas de uma letra: x, y, z nessa ordem; as demais em ordem alfabética (a, b, …). "ab" é a·b.
+ const names=identifiers(text);
+ if(names.some(name=>['sin','cos','tan','ln','log','exp','abs'].includes(name)))fail('Um sistema linear não aceita funções como sin(x); use só somas de múltiplos das incógnitas.');
+ const letters=[...new Set(names.flatMap(name=>[...name]))];
+ if(!letters.length)fail('Informe pelo menos uma incógnita, como x, y, z ou a, b.');
+ if(letters.length>12)fail('Use no máximo 12 incógnitas.');
+ const variables=[...['x','y','z'].filter(x=>letters.includes(x)),...letters.filter(x=>!['x','y','z'].includes(x)).sort()];
  const matrix=equations.map(e=>coefficients(equationPolynomial(e,variables,1),variables));
  return {a:matrix.map(r=>r.slice(0,-1).map(x=>x.toExpression()).join(', ')).join('; '),b:matrix.map(r=>r.at(-1).toExpression()).join(', '),variables};
 }

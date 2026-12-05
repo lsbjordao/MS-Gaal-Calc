@@ -190,3 +190,74 @@ export function relateLineCircle(rawCenter,rawRadius,rawLine){
  const note=`A reta é ${labels[classification]} à circunferência.`;
  return {...response({classification,points:points.map(values)},note,[`Projeção do centro na reta: H = ${tuple(foot)}.`,`r² − d(C,r)² = ${show(h2)}.`,note,...points.map(p=>`Interseção: ${tuple(p)}.`)],{circles:[{center:values(center),radius:radius.value}],lines:[{a:line[0].value,b:line[1].value,c:line[2].value}],points:points.map((p,i)=>point(p,`P${i+1}`))},'2d'),classification};
 }
+
+/*
+ * Reta por A e B com incógnitas: um vetor diretor com componentes desconhecidas, como (a, −2, b),
+ * e um ponto da reta com coordenadas desconhecidas, como (4, t, p). Cada componente é um número
+ * (expressão) ou uma única letra. A expressão opcional usa as letras encontradas, como a + b + t + p.
+ */
+function pattern(raw,dimension,label){
+ const source=String(raw??'').trim().replace(/^\[|^\(/,'').replace(/\]$|\)$/,'');
+ const parts=[];let start=0,depth=0;
+ for(let i=0;i<source.length;i++){
+  if(source[i]==='(')depth++;else if(source[i]===')')depth--;
+  else if(source[i]===','&&depth===0){parts.push(source.slice(start,i));start=i+1;}
+ }
+ parts.push(source.slice(start));
+ if(parts.length!==dimension||parts.some(x=>!x.trim()))fail(`${label}: informe ${dimension} componentes, separadas por vírgulas.`);
+ return parts.map(x=>x.trim()).map(x=>/^[A-Za-z]$/.test(x)?{unknown:x}:{known:scalar(x)});
+}
+export function lineWithUnknowns(rawPoint1,rawPoint2,rawDirection,rawPoint,rawExpression){
+ const A=vector(rawPoint1),B=vector(rawPoint2,A.length),d=vsub(B,A),n=A.length,axes=['x','y','z'].slice(0,n);
+ if(allZero(d))fail('Os pontos precisam ser distintos.');
+ const hasDirection=String(rawDirection??'').trim(),hasPoint=String(rawPoint??'').trim();
+ if(!hasDirection&&!hasPoint)fail('Informe o vetor diretor ou o ponto da reta com incógnitas.');
+ const found=new Map(),steps=[`B − A = ${tuple(d)}.`];
+ const assign=(letter,value)=>{
+  const previous=found.get(letter);
+  if(previous&&!isZero(sub(previous,value)))fail(`A letra ${letter} recebeu dois valores diferentes: ${show(previous)} e ${show(value)}.`);
+  found.set(letter,value);
+ };
+ const known=(items,i)=>items[i].known&&!isZero(d[i]);
+ const value={};
+ if(hasDirection){
+  const items=pattern(rawDirection,n,'Vetor diretor'),i=items.findIndex((_,j)=>known(items,j));
+  if(i<0)fail('No vetor diretor, informe pelo menos uma componente numérica numa coordenada em que B − A não é zero.');
+  const lambda=div(items[i].known,d[i]);
+  if(isZero(lambda))fail('O vetor diretor não pode ser nulo.');
+  const fitted=scale(d,lambda);
+  steps.push(`Todo vetor diretor é múltiplo de B − A: d = λ·${tuple(d)}. Pela componente ${axes[i]}: λ = ${show(items[i].known)} / (${show(d[i])}) = ${show(lambda)}.`);
+  items.forEach((item,j)=>{
+   if(item.known&&!isZero(sub(item.known,fitted[j])))fail(`O vetor diretor informado não é paralelo a B − A: com λ = ${show(lambda)}, a componente ${axes[j]} seria ${show(fitted[j])}, não ${show(item.known)}.`);
+   if(item.unknown)assign(item.unknown,fitted[j]);
+  });
+  steps.push(`d = ${tuple(fitted)}${items.some(item=>item.unknown)?`, logo ${items.filter(item=>item.unknown).map(item=>`${item.unknown} = ${show(found.get(item.unknown))}`).join(', ')}`:''}.`);
+  value.direction=values(fitted);
+ }
+ let P=null;
+ if(hasPoint){
+  const items=pattern(rawPoint,n,'Ponto da reta'),i=items.findIndex((_,j)=>known(items,j));
+  if(i<0)fail('No ponto da reta, informe pelo menos uma coordenada numérica numa coordenada em que B − A não é zero.');
+  const s=div(sub(items[i].known,A[i]),d[i]);P=vadd(A,scale(d,s));
+  steps.push(`Pontos da reta: P = A + s·(B − A). Pela coordenada ${axes[i]}: ${show(A[i])} + s·(${show(d[i])}) = ${show(items[i].known)}, então s = ${show(s)}.`);
+  items.forEach((item,j)=>{
+   if(item.known&&!isZero(sub(item.known,P[j])))fail(`Esse ponto não está na reta: com s = ${show(s)}, a coordenada ${axes[j]} seria ${show(P[j])}, não ${show(item.known)}.`);
+   if(item.unknown)assign(item.unknown,P[j]);
+  });
+  steps.push(`P = ${tuple(P)}${items.some(item=>item.unknown)?`, logo ${items.filter(item=>item.unknown).map(item=>`${item.unknown} = ${show(found.get(item.unknown))}`).join(', ')}`:''}.`);
+  value.point=values(P);
+ }
+ value.assignments=Object.fromEntries([...found].map(([letter,x])=>[letter,show(x)]));
+ const expression=String(rawExpression??'').trim();
+ if(expression){
+  const substituted=expression.replace(/[A-Za-z]+/g,word=>{
+   if(['sqrt','abs','sin','cos','tan','ln','log','exp','pi'].includes(word))return word;
+   return [...word].map(letter=>{if(!found.has(letter))fail(`A expressão usa ${letter}, que não foi determinado.`);return `(${found.get(letter).expression})`;}).join('*');
+  });
+  const result=scalar(substituted);
+  steps.push(`${expression} = ${show(result)}.`);
+  value.valorDaExpressao=show(result);
+ }
+ const marks=[point(A,'A'),point(B,'B'),...(P?[point(P,'P')]:[])];
+ return response(value,'Vetores diretores da reta são múltiplos de B − A; seus pontos são A + s·(B − A).',steps,{...lineScene(A,d),points:marks},n===3?'3d':'2d');
+}

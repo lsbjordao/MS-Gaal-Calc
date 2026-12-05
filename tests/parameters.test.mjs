@@ -6,7 +6,12 @@ test('extracts coefficient matrices from editable equations',()=>{
  const s=linearSystemFromEquations('2x + y = 3-x; sqrt(2)y-z=1\nx+z=0');
  assert.deepEqual(s.variables,['x','y','z']);assert.deepEqual(solveDetailed(s.a,s.b).classification,'unique');
  assert.equal(s.a,'3, 1, 0; 0, sqrt(2), -1; 1, 0, 1');assert.equal(s.b,'3, 1, 0');
- for(const s of ['x*y=2','x^2=1','sin(x)=0','a+x=1','1=1',''])assert.throws(()=>linearSystemFromEquations(s));
+ for(const s of ['x*y=2','x^2=1','sin(x)=0','1=1',''])assert.throws(()=>linearSystemFromEquations(s));
+ assert.throws(()=>linearSystemFromEquations('sin(x)=0'),/não aceita funções/);
+ // outras letras também são incógnitas: x, y, z primeiro, depois em ordem alfabética
+ const q=linearSystemFromEquations('2a+b=14\n-a+3b=14');
+ assert.deepEqual(q.variables,['a','b']);assert.deepEqual(solveDetailed(q.a,q.b).particular,[4,6]);
+ assert.deepEqual(linearSystemFromEquations('x+a=1\nx-a=3').variables,['x','a']);
 });
 test('completes symmetric and triangular matrices before evaluating expressions',()=>{
  const r=completeMatrices('1,a,b;2,2,c;3,2,1','symmetric','2,1,2;d,1,1;e,f,1','upper','2*transpose(A+B)');

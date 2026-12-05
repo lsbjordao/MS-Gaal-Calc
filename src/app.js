@@ -6,6 +6,7 @@ import {Plot3D} from './plot3d.js';
 import {STUDY_MODES,studyInputKeys} from './study.js';
 import {OPERATION_EXAMPLES} from './examples.js';
 import {matrixFromImages} from './transform-images.js';
+import {identifyTransformation} from './transform-identify.js';
 import {tr,translateDocument,isEnglish,locale,lang,setLanguage} from './i18n.js';
 import {buildOperationSearchIndex} from './operation-search.js';
 import {mountOperationSearch} from './operation-search-ui.js';
@@ -28,7 +29,7 @@ const fields={
 };
 const op=(id,name,icon,run,tip='')=>({id,name,icon,run,tip});
 for(const [mode,config] of Object.entries(STUDY_MODES)){baseModes[mode]=[config.title,config.tag];fields[mode]=config.fields;}
-fields.systems.equations=field('Equações do sistema','3x+4y=8\ny=2x-1','Uma equação por linha. Use x, y e z; não é preciso isolar as incógnitas.',true);
+fields.systems.equations=field('Equações do sistema','3x+4y=8\ny=2x-1','Uma equação por linha. Use incógnitas de uma letra, como x, y, z ou a, b; não é preciso isolar as incógnitas.',true);
 fields.systems.paramEquations=field('Equações com parâmetro','x+2y=3\n2x+ky=5','Uma equação por linha (2 ou 3). Use x, y, z e a letra do parâmetro, como em 2x+ky=5.',true);
 fields.systems.parameter=field('Parâmetro','k','Uma letra, como k ou m.');
 const assert2=v=>{if(v.length!==2)throw new M.GaalError('Esta operação exige pontos ou vetores com 2 componentes.');return v;};
@@ -137,7 +138,8 @@ const ops={
   return {...response(r.matrix,r.canonical?'As imagens de (1, 0) e (0, 1) são as colunas de M.':'M = W·U⁻¹, com u₁, u₂ e suas imagens como colunas de U e W.',scene,'2d',extra),exactText:r.matrixExactText,exactInput:r.matrixInput};}),
  op('basis','Transformação da base','e₁',({a,b})=>{matrix2(a);return response({Te1:M.matvec(a,[1,0]),Te2:M.matvec(a,[0,1])},'Colunas da matriz são as imagens da base canônica',transformScene(a,b),'2d');}),
  op('tdet','Fator de área','|T|',({a,b})=>{matrix2(a);return response(M.det(a),'Valor absoluto do determinante é o fator de área',transformScene(a,b),'2d');}),
- op('teigen','Autovalores de T','λ',({a,b})=>{matrix2(a);return response(M.eigen2(a),'Fatores de escala nas direções próprias',transformScene(a,b),'2d');})
+ op('teigen','Autovalores de T','λ',({a,b})=>{matrix2(a);return response(M.eigen2(a),'Fatores de escala nas direções próprias',transformScene(a,b),'2d');}),
+ op('identify','Identificar transformação','↻',({a})=>{matrix2(a);const r=identifyTransformation(a);return response(r.value,r.value.descricao,transformScene(a,null),'2d',{steps:r.steps});})
  ],
  graph2d:[
  op('points','Pontos A, B e C','•',({a,b,c})=>{assert2(a);assert2(b);assert2(c);return response({A:a,B:b,C:c},'Pontos no plano',scenePoints(a,b,c),'2d');}),
@@ -212,7 +214,7 @@ function calculate(record=true){if(!ops[state.mode])return;const operation=ops[s
   renderResult(operation,out);renderGraph();}
  catch(err){state.scene=null;state.lastResult=null;renderError(tr(err.message));$('visual-card').hidden=true;}}
 function renderError(message){$('result-title').textContent=tr('Não foi possível calcular');const p=document.createElement('div');p.className='result-error';p.textContent=message;$('result-content').replaceChildren(p);$('result-reuse').hidden=true;$('result-meta').hidden=true;$('copy-result').disabled=true;}
-const resultLabels={solucao:'Solução',solucaoUnica:'Solução única (SPD)',infinitasSolucoes:'Infinitas soluções (SPI)',impossivel:'Impossível (SI)',fatorDeProporcao:'Fator: det pedido ÷ det conhecido',matrizParaDigitar:'Matriz M (para digitar, por linhas)',coordenadasDeV:'Coordenadas de v na base {u₁, u₂}',classification:'Classificação',tipo:'Tipo',orientacao:'Orientação',centro:'Centro',raio:'Raio',vertices:'Vértices',vertice:'Vértice',foco:'Foco',focos:'Focos',diretriz:'Diretriz',diretrizes:'Diretrizes',excentricidade:'Excentricidade',semieixoMaior:'Semieixo maior',semieixoMenor:'Semieixo menor',semieixoReal:'Semieixo real',semieixoImaginario:'Semieixo imaginário',semidistanciaFocal:'Semidistância focal',distanciaFocal:'Distância focal',parametro:'Parâmetro',eixo:'Eixo',eixoMaior:'Direção do eixo maior',eixoReal:'Direção do eixo real',sentidoAbertura:'Sentido da abertura',assintotas:'Assíntotas',point:'Ponto',points:'Pontos',direction:'Direção',parametric:'Forma paramétrica',symmetric:'Forma simétrica',general:'Coeficientes da forma geral',generalEquation:'Forma geral',discriminant:'Discriminante',assignments:'Valores encontrados',resolvedA:'Matriz A após substituição',resolvedB:'Matriz B após substituição',directedVector:'Vetor v construído',exactDirectedVector:'Forma exata de v',vectorAngleDegrees:'Ângulo entre os vetores diretores (graus)',conditions:'Condições sobre o parâmetro',pontosDeTangencia:'Pontos de tangência'};
+const resultLabels={solucao:'Solução',solucaoUnica:'Solução única (SPD)',infinitasSolucoes:'Infinitas soluções (SPI)',impossivel:'Impossível (SI)',fatorDeProporcao:'Fator: det pedido ÷ det conhecido',matrizParaDigitar:'Matriz M (para digitar, por linhas)',coordenadasDeV:'Coordenadas de v na base {u₁, u₂}',classification:'Classificação',tipo:'Tipo',orientacao:'Orientação',centro:'Centro',raio:'Raio',vertices:'Vértices',vertice:'Vértice',foco:'Foco',focos:'Focos',diretriz:'Diretriz',diretrizes:'Diretrizes',excentricidade:'Excentricidade',semieixoMaior:'Semieixo maior',semieixoMenor:'Semieixo menor',semieixoReal:'Semieixo real',semieixoImaginario:'Semieixo imaginário',semidistanciaFocal:'Semidistância focal',distanciaFocal:'Distância focal',parametro:'Parâmetro',eixo:'Eixo',eixoMaior:'Direção do eixo maior',eixoReal:'Direção do eixo real',sentidoAbertura:'Sentido da abertura',assintotas:'Assíntotas',point:'Ponto',points:'Pontos',direction:'Direção',parametric:'Forma paramétrica',symmetric:'Forma simétrica',general:'Coeficientes da forma geral',generalEquation:'Forma geral',discriminant:'Discriminante',assignments:'Valores encontrados',resolvedA:'Matriz A após substituição',resolvedB:'Matriz B após substituição',directedVector:'Vetor v construído',exactDirectedVector:'Forma exata de v',vectorAngleDegrees:'Ângulo entre os vetores diretores (graus)',conditions:'Condições sobre o parâmetro',pontosDeTangencia:'Pontos de tangência',descricao:'Descrição',comprimentos:'Comprimentos',angulos:'Ângulos',fatorDeArea:'Fator de área',quadrado:'Imagem de um quadrado',valorDaExpressao:'Valor da expressão'};
 const classificationLabels={parallel:'Paralelos distintos',coincident:'Coincidentes',intersecting:'Concorrentes',skew:'Reversas',tangent:'Tangente',secant:'Secante',disjoint:'Sem interseção',unique:'Interseção única',none:'Sem solução',infinite:'Infinitas soluções',finite:'Soluções isoladas',all:'Identidade com condições de domínio'};
 const resultLabel=key=>tr(resultLabels[key]??key.replace(/([a-z])([A-Z])/g,'$1 $2'));
 function resultElement(v,depth=0,key=''){v=presentLineResult(v,key);if(v===null||v===undefined){let x=document.createElement('p');x.className='result-muted';x.textContent=tr('Sem solução');return x;}

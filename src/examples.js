@@ -59,7 +59,8 @@ export const OPERATION_EXAMPLES={
   images:{u1:'1, 1',w1:'3, 2',u2:'1, -1',w2:'1, 0',b:'2, 5'},
   basis:{a:'2, 0; 0, 3'},
   tdet:{a:'3, 1; 1, 2'},
-  teigen:{a:'2, 1; 1, 2'}
+  teigen:{a:'2, 1; 1, 2'},
+  identify:{a:'0, -1; 1, 0'}
  },
  graph2d:{
   points:{a:'-2, 1',b:'3, 2',c:'0, -2'},
@@ -111,6 +112,7 @@ export const OPERATION_EXAMPLES={
   lineRelation:{point:'0,0,0',direction:'1,0,0',point2:'0,1,1',direction2:'0,1,0'},
   planeRelation:{plane:'1,1,1,-3',plane2:'1,-1,0,0'},
   linePoints:{point:'0,1',point2:'2,5'},
+  lineUnknowns:{point:'0,1,2',point2:'2,2,0',directionPattern:'4, a, b',pointPattern:'6, t, p',unknownExpression:'a+b+t+p'},
   circleLine:{center:'0,0',radius:'5',line:'0,1,-3'}
  }
 };

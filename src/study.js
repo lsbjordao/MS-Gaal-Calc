@@ -140,7 +140,10 @@ export const STUDY_MODES={
   plane:field('Plano π: coeficientes a,b,c,d','2,-1,1,-3','Representa ax + by + cz + d = 0.',true),
   plane2:field('Plano σ: coeficientes a,b,c,d','1,-1/2,1/2,-9','Representa ax + by + cz + d = 0.',true),
   center:field('Centro da circunferência','0,0','Coordenadas 2D.',true),radius:field('Raio','1'),
-  line:field('Reta 2D: coeficientes a,b,c','1,0,-1','Representa ax + by + c = 0.',true)
+  line:field('Reta 2D: coeficientes a,b,c','1,0,-1','Representa ax + by + c = 0.',true),
+  directionPattern:field('Vetor diretor com incógnitas','4, a, b','Cada componente é um número ou uma letra. Deixe vazio se não houver.',true),
+  pointPattern:field('Ponto da reta com incógnitas','6, t, p','Cada coordenada é um número ou uma letra. Deixe vazio se não houver.',true),
+  unknownExpression:field('Calcular com as incógnitas (opcional)','a+b+t+p','Ex.: a+b+t+p ou a*b.')
  },operations:[
   operation('lineEquation','Ponto e vetor diretor pela equação da reta',['lineEquation'],r=>S.lineFromEquation(r.lineEquation)),
   operation('intersect','Interseção reta–plano',['point','direction','plane'],r=>S.intersectLinePlane(r.point,r.direction,r.plane)),
@@ -150,6 +153,7 @@ export const STUDY_MODES={
   operation('lineRelation','Posição de duas retas',['point','direction','point2','direction2'],r=>S.relateLines(r.point,r.direction,r.point2,r.direction2)),
   operation('planeRelation','Posição de dois planos',['plane','plane2'],r=>S.relatePlanes(r.plane,r.plane2)),
   operation('linePoints','Reta por dois pontos',['point','point2'],r=>S.lineThroughPoints(r.point,r.point2)),
+  operation('lineUnknowns','Reta por dois pontos: incógnitas',['point','point2','directionPattern','pointPattern','unknownExpression'],r=>S.lineWithUnknowns(r.point,r.point2,r.directionPattern,r.pointPattern,r.unknownExpression)),
   operation('circleLine','Reta e circunferência',['center','radius','line'],r=>S.relateLineCircle(r.center,r.radius,r.line))
  ]}
 };

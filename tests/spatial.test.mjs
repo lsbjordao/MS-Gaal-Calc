@@ -125,3 +125,18 @@ test('aproximações trigonométricas não expandem expressões internas sem lim
  assert.ok(Math.abs(result.value-want)<1e-12);
  assert.equal(result.exactText,null);
 });
+
+test('reta por dois pontos com incógnitas no diretor e num ponto da reta',async()=>{
+ const {lineWithUnknowns}=await import('../src/spatial.js');
+ const r=lineWithUnknowns('1,2,3','-2,4,1','a,-2,b','4,t,p','a+b+t+p');
+ assert.deepEqual(r.value.direction,[3,-2,2]);
+ assert.deepEqual(r.value.point,[4,0,5]);
+ assert.deepEqual(r.value.assignments,{a:'3',b:'2',t:'0',p:'5'});
+ assert.equal(r.value.valorDaExpressao,'10');
+ assert.deepEqual(lineWithUnknowns('1,2','3,5','2,m','','').value.assignments,{m:'3'});
+ assert.throws(()=>lineWithUnknowns('1,2,3','-2,4,1','a,-2,5','',''),/não é paralelo/);
+ assert.throws(()=>lineWithUnknowns('1,2,3','-2,4,1','','4,t,9',''),/não está na reta/);
+ assert.throws(()=>lineWithUnknowns('1,2,3','-2,4,1','a,-2,b','','a+c'),/c, que não foi determinado/);
+ assert.throws(()=>lineWithUnknowns('1,2,3','-2,4,1','','',''),/vetor diretor ou o ponto/);
+ assert.throws(()=>lineWithUnknowns('1,2,3','1,4,1','','1,t,p',''),/pelo menos uma coordenada numérica/);
+});
