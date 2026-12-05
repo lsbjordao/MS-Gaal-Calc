@@ -2,6 +2,7 @@ import * as M from './math.js';
 import {evaluateAlgebra} from './algebra.js';
 
 export function formInputKeys(mode,operation){
+ if((mode==='graph2d'||mode==='graph3d')&&operation==='line')return ['a','b'];
  if(mode==='geometry')return ['distance','midpoint','line'].includes(operation)?['a','b']:['a','b','c'];
  if(mode==='vectors')return ['norm','unit'].includes(operation)?['a']:operation==='triple'?['a','b','c']:['a','b'];
  if(mode==='matrices')return operation==='expression'?['a','b','c','expression']

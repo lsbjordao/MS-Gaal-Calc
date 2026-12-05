@@ -141,15 +141,15 @@ const ops={
  ],
  graph2d:[
  op('points','Exibir pontos','•',({a,b,c})=>{assert2(a);assert2(b);assert2(c);return response({A:a,B:b,C:c},'Pontos no plano',scenePoints(a,b,c),'2d');}),
- op('vectors','Vetores OA e OB','↗',({a,b,c})=>{assert2(a);assert2(b);assert2(c);let s=scenePoints(a,b,c);s.vectors=[{name:'OA',xy:a,xyz:pad3(a)},{name:'OB',xy:b,xyz:pad3(b)},{name:'OC',xy:c,xyz:pad3(c)}];return response({OA:a,OB:b,OC:c},'Vetores com origem (0,0)',s,'2d');}),
- op('line','Reta pelos pontos A,B','/',({a,b,c})=>{const l=M.line2(assert2(a),assert2(b)),s=scenePoints(a,b,c);s.lines=[l];return response({A:l.a,B:l.b,C:l.c},'Ax + By + C = 0',s,'2d');}),
+ op('vectors','Vetores OA e OB','↗',({a,b,c})=>{assert2(a);assert2(b);assert2(c);const s={vectors:[{name:'OA',xy:a,xyz:pad3(a)},{name:'OB',xy:b,xyz:pad3(b)},{name:'OC',xy:c,xyz:pad3(c)}]};return response({OA:a,OB:b,OC:c},'Vetores com origem (0,0)',s,'2d');}),
+ op('line','Reta pelos pontos A,B','/',({a,b})=>{const l=M.line2(assert2(a),assert2(b)),s=scenePoints(a,b);s.lines=[l];return response({A:l.a,B:l.b,C:l.c},'Ax + By + C = 0',s,'2d');}),
  op('triangle','Triângulo ABC','△',({a,b,c})=>{const s=scenePoints(a,b,c);s.polygons=[[a,b,c]];return response(M.triangleArea(assert2(a),assert2(b),assert2(c)),'Área da região triangular',s,'2d');}),
  op('circle','Circunferência ABC','○',({a,b,c})=>{const circ=M.circle3(assert2(a),assert2(b),assert2(c)),s=scenePoints(a,b,c);s.circles=[circ];return response(circ,'Centro e raio da circunferência',s,'2d');})
  ],
  graph3d:[
  op('points','Exibir pontos 3D','•',({a,b,c})=>{assert3(a);assert3(b);assert3(c);return response({A:a,B:b,C:c},'Pontos no espaço ℝ³',scenePoints(a,b,c),'3d');}),
- op('vectors','Vetores OA, OB, OC','↗',({a,b,c})=>{[a,b,c].forEach(assert3);let s=scenePoints(a,b,c);s.vectors=[{name:'OA',xyz:a,xy:a.slice(0,2)},{name:'OB',xyz:b,xy:b.slice(0,2)},{name:'OC',xyz:c,xy:c.slice(0,2)}];return response({OA:a,OB:b,OC:c},'Vetores com origem (0,0,0)',s,'3d');}),
- op('line','Reta AB no espaço','/',({a,b,c})=>{[a,b,c].forEach(assert3);const v=M.vsub(b,a);if(M.norm(v)===0)throw new M.GaalError('A e B precisam ser pontos distintos.');const s=scenePoints(a,b,c);s.lines3d=[{point:a,direction:v,name:'Reta AB'}];return response({ponto:a,direcao:v},'Forma paramétrica: A + t(B − A)',s,'3d');}),
+ op('vectors','Vetores OA, OB, OC','↗',({a,b,c})=>{[a,b,c].forEach(assert3);const s={vectors:[{name:'OA',xyz:a,xy:a.slice(0,2)},{name:'OB',xyz:b,xy:b.slice(0,2)},{name:'OC',xyz:c,xy:c.slice(0,2)}]};return response({OA:a,OB:b,OC:c},'Vetores com origem (0,0,0)',s,'3d');}),
+ op('line','Reta AB no espaço','/',({a,b})=>{[a,b].forEach(assert3);const v=M.vsub(b,a);if(M.norm(v)===0)throw new M.GaalError('A e B precisam ser pontos distintos.');const s=scenePoints(a,b);s.lines3d=[{point:a,direction:v,name:'Reta AB'}];return response({ponto:a,direcao:v},'Forma paramétrica: A + t(B − A)',s,'3d');}),
  op('plane','Plano ABC','▱',({a,b,c})=>{const p=planeFrom(a,b,c),s=scenePoints(a,b,c);s.planes=[p];return response(p.equation,'Plano definido por três pontos não colineares',s,'3d');}),
  op('triangle','Triângulo no espaço','△',({a,b,c})=>{const s=scenePoints(a,b,c);return response(M.triangleArea(assert3(a),assert3(b),assert3(c)),'Área calculada por ‖AB × AC‖/2',s,'3d');}),
  op('cross','Produto vetorial AB × AC','×',({a,b,c})=>{[a,b,c].forEach(assert3);const v=M.cross(M.vsub(b,a),M.vsub(c,a));const s=scenePoints(a,b,c);s.vectors=[{name:'n',xyz:v,xy:v.slice(0,2),color:'#0c8c65'}];return response(v,'Normal ao plano ABC',s,'3d');})

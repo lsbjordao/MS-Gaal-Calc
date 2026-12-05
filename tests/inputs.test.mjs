@@ -121,3 +121,9 @@ test('validação de formulários não arredonda denominadores exatos para zero'
  const system=parseFormInputs('systems',{a,b:'1/(1-0.99999999999999),1'},'solve');
  assert.deepEqual(system.b,[100000000000000,1]);
 });
+
+test('reta por dois pontos nos gráficos 2D e 3D usa só os pontos A e B',()=>{
+ assert.deepEqual(formInputKeys('graph2d','line'),['a','b']);
+ assert.deepEqual(formInputKeys('graph3d','line'),['a','b']);
+ assert.equal(formInputKeys('graph2d','vectors'),null);
+});
