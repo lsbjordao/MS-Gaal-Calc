@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
-const read=path=>readFileSync(new URL(`../${path}`,import.meta.url),'utf8');
+// O checkout no Windows troca LF por CRLF; as comparações ignoram essa diferença.
+const read=path=>readFileSync(new URL(`../${path}`,import.meta.url),'utf8').replace(/\r\n/g,'\n');
 
 test('dark.css está em dia com style.css', async()=>{
  const {buildDarkCss}=await import('../scripts/build-dark-css.mjs');
