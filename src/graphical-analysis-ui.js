@@ -1,6 +1,7 @@
 import {drawPlot} from './plot.js';
 import {GaalError} from './math.js';
 import {tr,isEnglish} from './i18n.js';
+import {THEME_EVENT} from './theme.js';
 import {parseGraphExpression,evaluateGraphObject,intersectLineConic,intersectLines,intersectCircles,pointLineDistance} from './graphical-analysis.js';
 
 const colors=['#0067c0','#c13b45','#13835e','#9254ad','#bf6b00','#007d87'];
@@ -286,5 +287,6 @@ export function mountGraphicalAnalysis({openConic}={}){
  for(const name of ['pointerup','pointercancel'])svg.addEventListener(name,()=>{drag=null;});
  if(state.restoreError)status.textContent=state.restoreError;
  parseAll();renderExpressions();
+ document.addEventListener(THEME_EVENT,()=>schedule());
  return {activate:()=>schedule(),loadScene};
 }

@@ -1,4 +1,5 @@
 import {tr} from './i18n.js';
+import {isDark,themeColor} from './theme.js';
 /** Gráfico SVG vetorial autossuficiente, coordenadas cartesianas 2D. */
 const NS='http://www.w3.org/2000/svg';
 function el(type,attrs={},text){const node=document.createElementNS(NS,type);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));if(text!==undefined)node.textContent=text;return node;}
@@ -38,5 +39,7 @@ export function drawPlot(svg,scene={}){
  for(const c of circles)svg.append(el('circle',{cx:X(c.center[0]),cy:Y(c.center[1]),r:Math.abs(X(c.center[0]+c.radius)-X(c.center[0])),stroke:'#17946d','stroke-width':2,fill:'#17946d10'}));
  for(const polygon of (scene.polygons??[])){const list=polygon.map(x=>Array.isArray(x)?{x:x[0],y:x[1]}:pts.find(p=>p.name===x)).filter(Boolean);if(list.length>2)svg.append(el('polygon',{points:list.map(p=>`${X(p.x)},${Y(p.y)}`).join(' '),fill:'#0067c012',stroke:'#0067c0','stroke-width':1.8}));}
  for(const p of pts){svg.append(el('circle',{cx:X(p.x),cy:Y(p.y),r:4.4,fill:p.color,stroke:'#fff','stroke-width':1.2}));svg.append(el('text',{x:X(p.x)+8,y:Y(p.y)-7,'font-size':12,'font-weight':600,fill:p.color},p.name));}
+ // Tema escuro: as cores fixas do desenho (fundo, grade, eixos e séries) trocam pelas do escuro.
+ if(isDark())for(const node of svg.querySelectorAll('[fill],[stroke]'))for(const attr of ['fill','stroke']){const v=node.getAttribute(attr);if(v)node.setAttribute(attr,themeColor(v));}
  return svg;
 }

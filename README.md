@@ -16,6 +16,13 @@ Cada atualização enviada à branch `main` é publicada automaticamente pelo Gi
 - Os motores de cálculo (`src/*.js`) continuam escrevendo em português. A tradução acontece só na apresentação: `src/i18n.js` passa cada texto exibido por `tr()`, que consulta `src/i18n-en.js` (frases exatas e modelos com lacunas `{0}`, `{1}`…).
 - **Ao criar ou alterar uma mensagem em português**, acrescente a frase correspondente em `src/i18n-en.js`. Sem ela, o texto aparece em português também na interface em inglês. `tests/i18n.test.mjs` verifica as lacunas e os rótulos dos modos.
 
+## Tema claro e escuro
+
+- O botão com ícone de lua ou sol, ao lado de **PT · EN**, alterna entre claro e escuro. A escolha fica salva em `localStorage` (`gaal-theme-v1`). Sem escolha salva, o app segue o tema do sistema.
+- `src/theme-init.js` aplica o tema no `<head>`, antes da primeira pintura, para a página não piscar clara no escuro.
+- O escuro segue o do Windows 11: fundo `#202020`, superfícies elevadas mais claras e destaque `#60cdff` com texto preto. As regras ficam em `dark.css`, **gerado** a partir de `style.css`. Ao mudar uma cor em `style.css`, rode `node scripts/build-dark-css.mjs`. `tests/theme.test.mjs` falha se `dark.css` ficar desatualizado e confere o contraste das combinações principais.
+- Os gráficos (SVG e canvas) trocam as cores por `themeColor()`, de `src/theme.js`. Uma cor nova num gráfico precisa de uma entrada em `DARK_PLOT_COLORS`; o teste acusa a falta.
+
 ## Análise Gráfica
 
 Em **Gráficos → Análise Gráfica** (`?mode=graphical-analysis`), adicione equações ou pontos para explorá-los no mesmo plano. Por exemplo, `y=mx+b`, `x^2+y^2=4` e `P=(a,b)` criam controles compartilhados para os parâmetros de uma letra. Retas e cônicas aceitam multiplicação implícita e os dois membros, como `8y^2+32y=2x+8`. Funções explícitas como `y=sin(x)` e `y=1/x` também são desenhadas. Use ponto nos decimais.
@@ -38,7 +45,7 @@ npm start   # http://localhost:8000
 npm test
 ```
 
-Ao publicar uma nova versão, troque o nome do cache em `sw.js` (`agla-shell-vX.Y.Z`) e inclua nele qualquer arquivo novo. Sem a troca do nome, quem já abriu o app continua vendo a versão antiga. `tests/service-worker.test.mjs` falha se um módulo de `src/` ficar fora da lista; a troca do nome continua manual.
+A versão aparece discretamente no pé da barra lateral e vem de `src/version.js`. Ao publicar uma nova versão, troque o número em três lugares: `src/version.js`, o nome do cache em `sw.js` (`agla-shell-vX.Y.Z`) e `desktop/package.json` (`cd desktop && npm version X.Y.Z --no-git-tag-version`). `tests/version.test.mjs` falha se os três divergirem. Inclua no cache qualquer arquivo novo. Sem a troca do nome do cache, quem já abriu o app continua vendo a versão antiga. `tests/service-worker.test.mjs` falha se um módulo de `src/` ficar fora da lista; a troca do nome continua manual.
 
 `?mode=<modo>` abre o app direto num modo (por exemplo `?mode=matrices`). Os `shortcuts` do manifest usam esse parâmetro. As capturas do manifest ficam em `assets/screenshots/` (wide 1280×800, narrow 540×960, interface em inglês). Se a interface mudar, refaça as capturas.
 

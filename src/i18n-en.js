@@ -1025,6 +1025,10 @@ export const EN={
  "Sistema impossível (SI): sem solução.":"Inconsistent system: no solution.",
  "Arraste para girar · roda do mouse para zoom":"Drag to rotate · mouse wheel to zoom",
  "Idioma / Language":"Idioma / Language",
+ "Tema escuro":"Dark theme",
+ "Usar tema escuro":"Use dark theme",
+ "Usar tema claro":"Use light theme",
+ "Versão do aplicativo":"App version",
  "‖u‖ = {0} e ‖v‖ = {1}. {2}":"‖u‖ = {0} and ‖v‖ = {1}. {2}",
  "{0} = {1}: A = [ {2} ], b = ({3}). {4}":"{0} = {1}: A = [ {2} ], b = ({3}). {4}",
  // Análise gráfica

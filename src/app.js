@@ -10,6 +10,8 @@ import {identifyTransformation} from './transform-identify.js';
 import {tr,translateDocument,isEnglish,locale,lang,setLanguage} from './i18n.js';
 import {buildOperationSearchIndex} from './operation-search.js';
 import {mountOperationSearch} from './operation-search-ui.js';
+import {currentTheme,setTheme,followSystemTheme,THEME_EVENT} from './theme.js';
+import {APP_VERSION} from './version.js';
 import {presentLineResult} from './result-presentation.js';
 import {linearSystemFromEquations,discussParametricSystem,cramerRule} from './parameters.js';
 import {mountGraphicalAnalysis} from './graphical-analysis-ui.js';
@@ -318,6 +320,13 @@ mountOperationSearch($('operation-search'),operationSearchIndex,entry=>{
 translateDocument();
 if(isEnglish){const decimalKey=$('keypad').querySelector('[data-input="."]');if(decimalKey)decimalKey.textContent='.';}
 for(const button of document.querySelectorAll('[data-lang]'))button.setAttribute('aria-pressed',String(button.dataset.lang===lang));
+// Tema: o botão alterna entre claro e escuro e salva a escolha; sem escolha, segue o sistema.
+const themeToggle=$('theme-toggle');
+function showTheme(){const dark=currentTheme()==='dark';themeToggle.setAttribute('aria-pressed',String(dark));themeToggle.title=tr(dark?'Usar tema claro':'Usar tema escuro');}
+showTheme();followSystemTheme();
+themeToggle.addEventListener('click',()=>setTheme(currentTheme()==='dark'?'light':'dark'));
+document.addEventListener(THEME_EVENT,()=>{showTheme();if(state.scene)changeGraph(state.graph);});
+$('app-version').textContent=`v${APP_VERSION}`;
 $('lang-switch').addEventListener('click',event=>{
  const button=event.target.closest('[data-lang]');if(!button||button.dataset.lang===lang)return;
  try{sessionStorage.setItem('gaal-restore-v1',JSON.stringify({mode:state.mode,selected:state.selected,values:state.values}));}catch{}
