@@ -38,7 +38,7 @@ npm start   # http://localhost:8000
 npm test
 ```
 
-Ao publicar uma nova versão, troque o nome do cache em `sw.js` (`agla-shell-vX.Y.Z`) e inclua nele qualquer arquivo novo.
+Ao publicar uma nova versão, troque o nome do cache em `sw.js` (`agla-shell-vX.Y.Z`) e inclua nele qualquer arquivo novo. Sem a troca do nome, quem já abriu o app continua vendo a versão antiga. `tests/service-worker.test.mjs` falha se um módulo de `src/` ficar fora da lista; a troca do nome continua manual.
 
 `?mode=<modo>` abre o app direto num modo (por exemplo `?mode=matrices`). Os `shortcuts` do manifest usam esse parâmetro. As capturas do manifest ficam em `assets/screenshots/` (wide 1280×800, narrow 540×960, interface em inglês). Se a interface mudar, refaça as capturas.
 

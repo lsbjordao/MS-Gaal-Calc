@@ -39,3 +39,25 @@ test('as regras coincidem com o cálculo direto em matrizes concretas',()=>{
   assert.ok(Math.abs(f('3',{A:String(dA),B:String(dB)},rules).value-expected)<1e-9,rules);
  }
 });
+
+test('somas de matrizes são simplificadas antes do determinante',()=>{
+ const q=f('3',{A:'2',B:'3'},'2*(transpose(A)+2*transpose(B))-2*I*A','A');
+ assert.equal(q.exactText,'192');
+ assert.ok(q.extra.steps.some(s=>/Aᵀ = A \(matriz simétrica\)/.test(s)));
+ assert.ok(q.extra.steps.some(s=>/Juntando os termos semelhantes: 4·Bᵀ/.test(s)));
+ assert.equal(f('3',{A:'2',B:'3'},'2(Aᵀ+2Bᵀ)-2IA','A').exactText,'192');
+ assert.equal(f('2',{A:'5'},'A-A').exactText,'0');
+ assert.equal(f('2',{A:'5'},'A+A').exactText,'20');
+ assert.equal(f('2',{A:'5'},'(A+A)^2').exactText,'400');
+ assert.equal(f('2',{A:'5'},'det(A+A)+1').exactText,'21');
+ assert.equal(f('3',{A:'2',B:'3'},'transpose(A*B)+B^T*A^T').exactText,'48');
+ assert.equal(f('2',{},'3I').exactText,'9');
+});
+
+test('simplificação recusa o que não pode ser decidido só pelos determinantes',()=>{
+ assert.throws(()=>f('3',{A:'2',B:'3'},'2*(transpose(A)+2*transpose(B))-2*I*A'),/ainda sobra uma soma.*Matrizes simétricas/);
+ assert.throws(()=>f('3',{A:'2',B:'3'},'A*B+B*A','A, B'),/ainda sobra uma soma/);
+ assert.throws(()=>f('3',{A:'2',B:'3'},'inv(A+B)'),/inversa de uma soma/);
+ assert.throws(()=>f('3',{A:'2'},'A+2'),/somar um número com uma matriz/);
+ assert.throws(()=>f('3',{A:'2'},'A+A','X'),/Matrizes simétricas/);
+});

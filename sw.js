@@ -1,4 +1,4 @@
-const CACHE='agla-shell-v1.1.1';
+const CACHE='agla-shell-v1.2.0';
 const FILES=['./','./index.html','./style.css','./src/app.js','./src/graphical-analysis.js','./src/graphical-analysis-ui.js','./privacy.html','./src/result-presentation.js','./src/operation-search.js','./src/operation-search-ui.js','./src/inputs.js','./src/exact.js','./src/algebra.js','./src/math.js','./src/plot.js','./src/plot3d.js','./src/conics.js','./src/conic-metrics.js','./src/completing-square.js','./src/spatial.js','./src/line-equation.js','./src/polynomial.js','./src/parameters.js','./src/matrix-tools.js','./src/study.js','./src/vector-concepts.js','./src/i18n.js','./src/i18n-en.js','./src/examples.js','./src/transform-images.js','./src/det-rules.js','./assets/icon.svg','./assets/icon-192.png','./assets/icon-512.png','./manifest.webmanifest'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)));self.skipWaiting();});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(names=>Promise.all(names.filter(name=>name!==CACHE).map(name=>caches.delete(name)))));self.clients.claim();});

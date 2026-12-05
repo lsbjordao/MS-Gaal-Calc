@@ -80,6 +80,7 @@ export const OPERATION_EXAMPLES={
   analyze:{equation:'x^2/25+y^2/9=1'},
   completeSquare:{quadraticExpression:'2x^2 + 8x + 5'},
   metricRelations:{metricType:'ellipse',metricA:'5',metricB:'3'},
+  tangentParameter:{tangentConic:'y^2=8x',tangentLine:'y=x+k',tangentSymbol:'k'},
   batch:{equations:'x^2+y^2=4\nx^2/9-y^2/4=1\nx^2=4y'},
   ellipseEquilateral:{},
   hyperbolaEquilateral:{}
@@ -90,12 +91,13 @@ export const OPERATION_EXAMPLES={
   productDimensions:{aRows:'4',aCols:'2',bRows:'2',bCols:'3'},
   determinant:{detMatrix:'k, 1; 4, k',detSymbol:'k',detTarget:'0'},
   relatedDeterminant:{knownMatrix:'a, b; c, d',knownDet:'4',targetMatrix:'2a, 2b; 2c, 2d'},
-  expressionDeterminant:{exprOrder:'2',exprDetA:'4',exprDetB:'-2',exprDetC:'',exprDet:'3*inv(A)*B^2'}
+  expressionDeterminant:{exprOrder:'2',exprDetA:'4',exprDetB:'-2',exprDetC:'',exprSymmetric:'',exprDet:'3*inv(A)*B^2'}
  },
  parameters:{
   orthogonal:{u:'1,2,k',v:'3,-1,2',symbol:'k'},
   coplanar:{u:'1,0,1',v:'0,1,1',w:'1,1,k',symbol:'k'},
   angle:{u:'1,0,0',v:'1,m,0',symbol:'m',angle:'60'},
+  norm:{u:'k,2,2',v:'3,0,4',symbol:'k',normOffset:'1'},
   directed:{u:'1,2,0',direction:'0,3,4',magnitude:'10',sign:'positive',alpha:'2',beta:'1'},
   interpretTriple:{tripleCondition:'nonzero'},
   vectorAxioms:{vectorProperty:'scalarCompatibility'}

@@ -3,6 +3,7 @@ import {Exact,ExactUnsupported} from './exact.js';
 import {GaalError} from './math.js';
 import {evaluateAlgebra,solveDetailed} from './algebra.js';
 import {parsePolynomial,equationPolynomial} from './polynomial.js';
+import {analyzeConic} from './conics.js';
 const Z=Exact.rational(0n),O=Exact.rational(1n),T=Exact.rational(2n);
 const fail=message=>{throw new GaalError(message);};
 const scalar=text=>parsePolynomial(text,[],0).get('')||Z;
@@ -122,6 +123,90 @@ export function solveVectorParameter(kind,u,v,w,angle,symbol='k'){
   }
  }
  return parameterResponse(kind,symbol,solution,steps,extra);
+}
+/**
+ * Parâmetro para que ‖u‖ = ‖v‖ + c (ou ‖u‖ = c, sem v). O parâmetro aparece só em u.
+ * Como os dois lados são não negativos, elevar ao quadrado não cria soluções falsas.
+ */
+export function solveNormParameter(u,v,offset,symbol='k'){
+ if(!/^[A-Za-z]$/.test(symbol)||symbol==='e')fail('Use uma letra como parâmetro, por exemplo k ou p.');
+ const U=vectorCells(u).map(cell=>parsePolynomial(cell,[symbol],2)),steps=[];
+ const c=String(offset??'').trim()?scalar(offset):Z;
+ let target;
+ if(String(v??'').trim()){
+  let V;try{V=vectorCells(v).map(cell=>scalar(cell));}catch(error){if(error instanceof GaalError&&!/vetor com duas ou três/.test(error.message))fail('O vetor v deve ter componentes numéricas; o parâmetro só pode aparecer em u.');throw error;}
+  const squared=V.reduce((sum,x)=>sum.add(x.mul(x)),Z),norm=Exact.sqrt(squared);
+  steps.push(`‖v‖ = √(${V.map(x=>`(${x})²`).join(' + ')}) = √${squared} = ${norm}.`);
+  target=norm.add(c);
+  steps.push(c.isZero()?`Condição: ‖u‖ = ‖v‖ = ${target}.`:`Condição: ‖u‖ = ‖v‖ + (${c}) = ${target}.`);
+ }else{target=c;steps.push(`Condição: ‖u‖ = ${target}.`);}
+ if(target.sign()<0){steps.push('Um módulo nunca é negativo, então nenhum valor do parâmetro serve.');return parameterResponse('norm',symbol,{classification:'none',roots:[]},steps);}
+ const squaredU=pdot(U,U),squaredTarget=target.mul(target),equation=psub(squaredU,pconstant(squaredTarget));
+ steps.push(`‖u‖² = ${ptext(squaredU,symbol)}.`);
+ steps.push(`Elevando os dois lados ao quadrado: ${ptext(squaredU,symbol)} = ${squaredTarget}, ou seja, ${ptext(equation,symbol)} = 0.`);
+ const a=equation.get('2'),b=equation.get('1');
+ if(a&&!b){const square=(equation.get('0')||Z).neg().div(a);steps.push(`${symbol}² = ${square}.`);}
+ return parameterResponse('norm',symbol,rootsOf(equation),steps);
+}
+/**
+ * Parâmetro para que a reta seja tangente à cônica. A reta é substituída na cônica, o que dá
+ * uma equação do 2º grau na variável que sobra; a tangência é o caso Δ = 0 (raiz dupla).
+ * O parâmetro pode aparecer na reta e na cônica; a condição resultante precisa ter grau ≤ 2.
+ */
+export function solveTangentParameter(conic,line,symbol='k'){
+ if(!/^[A-Za-z]$/.test(symbol)||['x','y','e'].includes(symbol))fail('Use uma letra diferente de x e y como parâmetro, por exemplo k ou m.');
+ const vars=['x','y',symbol];
+ // coeficiente de x^i y^j como polinômio no parâmetro
+ const split=poly=>{const out=new Map();for(const [key,value] of poly){const [i,j,l]=key.split(',').map(Number),k=`${i},${j}`;out.set(k,padd(out.get(k)||new Map(),new Map([[String(l),value]])));}return out;};
+ const C=split(equationPolynomial(conic,vars,6)),L=split(equationPolynomial(line,vars,4));
+ if([...C.keys()].some(k=>k.split(',').reduce((s,x)=>s+Number(x),0)>2))fail('A cônica deve ser do 2º grau em x e y.');
+ if(!['2,0','1,1','0,2'].some(k=>C.has(k)))fail('A primeira equação não tem termo do 2º grau em x e y; ela não é uma cônica.');
+ if([...L.keys()].some(k=>k.split(',').reduce((s,x)=>s+Number(x),0)>1))fail('A reta deve ser do 1º grau em x e y.');
+ const get=(map,key)=>map.get(key)||new Map(),isConstant=poly=>[...poly.keys()].every(k=>k==='0'),value=poly=>poly.get('0')||Z;
+ const [A,B,Cc,D,E,F]=['2,0','1,1','0,2','1,0','0,1','0,0'].map(k=>get(C,k)),a=get(L,'1,0'),b=get(L,'0,1'),c=get(L,'0,0');
+ const steps=[];let px,py,dx,dy,variable;
+ // Isola uma variável de coeficiente numérico; prefere coeficiente ±1 (x = 4y − k em vez de y = x/4 + k/4).
+ const usable=poly=>isConstant(poly)&&!value(poly).isZero(),unit=poly=>usable(poly)&&value(poly).mul(value(poly)).sub(O).isZero();
+ const isolateY=usable(b)&&(unit(b)||!unit(a));
+ const linear=parts=>parts.filter(([poly])=>poly.size).map(([poly,name])=>isConstant(poly)&&value(poly).sub(O).isZero()&&name?name:`${ptext(poly,symbol)}${name?`·${name}`:''}`).join(' + ')||'0';
+ if(isolateY){
+  const inv=O.div(value(b)).neg();variable='x';px=new Map();dx=pconstant(O);py=pscale(c,inv);dy=pscale(a,inv);
+  steps.push(`Da reta: y = ${linear([[dy,'x'],[py,'']])}.`);
+ }else if(usable(a)){
+  const inv=O.div(value(a)).neg();variable='y';py=new Map();dy=pconstant(O);px=pscale(c,inv);dx=pscale(b,inv);
+  steps.push(`Da reta: x = ${linear([[dx,'y'],[px,'']])}.`);
+ }else fail('Para isolar uma variável, o coeficiente de x ou de y na reta deve ser um número não nulo.');
+ const m=pmul,sum=(...terms)=>terms.reduce((acc,t)=>padd(acc,t),new Map());
+ const qa=sum(m(A,m(dx,dx)),m(B,m(dx,dy)),m(Cc,m(dy,dy)));
+ const qb=sum(pscale(m(A,m(px,dx)),T),m(B,padd(m(px,dy),m(py,dx))),pscale(m(Cc,m(py,dy)),T),m(D,dx),m(E,dy));
+ const qc=sum(m(A,m(px,px)),m(B,m(px,py)),m(Cc,m(py,py)),m(D,px),m(E,py),F);
+ steps.push(`Substituindo na cônica: [${ptext(qa,symbol)}]·${variable}² + [${ptext(qb,symbol)}]·${variable} + [${ptext(qc,symbol)}] = 0.`);
+ if(!qa.size){
+  steps.push(`O coeficiente de ${variable}² é zero: a reta tem a direção do eixo (parábola) ou de uma assíntota (hipérbole) e corta a cônica em no máximo um ponto, sem tangenciar.`);
+  return parameterResponse('tangent',symbol,{classification:'none',roots:[]},steps);
+ }
+ const delta=psub(m(qb,qb),pscale(m(qa,qc),Exact.rational(4n)));
+ steps.push(`Tangência: raiz dupla, ou seja, Δ = b² − 4ac = 0. Δ = ${ptext(delta,symbol)}.`);
+ const solution=rootsOf(delta);
+ if(solution.classification==='all')fail('Δ = 0 para todo valor do parâmetro: a reta é sempre tangente (ou a equação é degenerada).');
+ const valid=[],points=[];
+ for(const root of solution.roots){
+  const qaValue=peval(qa,root);
+  if(qaValue.isZero()){steps.push(`${symbol} = ${root} anula o coeficiente de ${variable}², então não há raiz dupla: descartado.`);continue;}
+  const t=peval(qb,root).neg().div(T.mul(qaValue)),x=peval(px,root).add(peval(dx,root).mul(t)),y=peval(py,root).add(peval(dy,root).mul(t));
+  steps.push(`Com ${symbol} = ${root}: ${variable} = −b/(2a) = ${t}; ponto de tangência (${x}, ${y}).`);
+  valid.push(root);points.push({root,x,y});
+ }
+ const result=parameterResponse('tangent',symbol,{classification:valid.length?'finite':'none',roots:valid},steps,{pontosDeTangencia:points.map(p=>`(${p.x}, ${p.y})`)});
+ if(points.length){
+  const first=points[0],numbers=poly=>peval(poly,first.root).toNumber();
+  const at=[A,B,Cc,D,E,F].map(numbers),lineAt=[a,b,c].map(numbers);
+  try{
+   const scene=analyzeConic(at.map(String)).scene;
+   result.scene={...scene,lines:[...(scene.lines??[]),{a:lineAt[0],b:lineAt[1],c:lineAt[2]}],points:[...(scene.points??[]),{name:'T',xy:[first.x.toNumber(),first.y.toNumber()]}]};
+  }catch{}
+ }
+ return result;
 }
 /**
  * Parâmetro de uma matriz quadrada (2×2 ou 3×3) para que det(A) = alvo.

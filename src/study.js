@@ -4,7 +4,7 @@ import {completeSquare} from './completing-square.js';
 import {conicMetricRelations,conicMetricInputKeys} from './conic-metrics.js';
 import * as S from './spatial.js';
 import {equationPolynomial} from './polynomial.js';
-import {completeMatrices,solveVectorParameter,directedCombination,solveDeterminantParameter,relateDeterminants} from './parameters.js';
+import {completeMatrices,solveVectorParameter,solveNormParameter,solveTangentParameter,directedCombination,solveDeterminantParameter,relateDeterminants} from './parameters.js';
 import {inferProductDimensions,productDimensions} from './matrix-tools.js';
 import {interpretTripleProduct,inspectVectorSpaceProperty,VECTOR_SPACE_PROPERTY_OPTIONS} from './vector-concepts.js';
 import {determinantOfExpression} from './det-rules.js';
@@ -66,11 +66,15 @@ export const STUDY_MODES={
   metricB:field('Semieixo b (opcional)','','Hipérbole: imaginário. Elipse: menor. Para calcular c e e, informe a e b positivos.'),
   metricRadius:field('Raio r (opcional)','','Medida positiva. Deixe vazio para consultar somente as relações da circunferência.'),
   metricP:field('Parâmetro p (opcional)','','Convenção y² = 4px ou x² = 4py. |p| é a distância foco–vértice. p pode ser negativo, mas não zero.'),
+  tangentConic:field('Cônica','y^2=8x','Use x, y e, se quiser, o parâmetro.',true),
+  tangentLine:field('Reta','y=x+k','Equação do 1º grau em x e y com o parâmetro, como y = x + k ou x − 4y + k = 0.',true),
+  tangentSymbol:field('Parâmetro','k','Uma letra diferente de x e y.'),
   equations:field('Equações para comparar','2x^2+2y^2-4xy-4y+10=0\nx^2+y^2-5x+4y+10=0\n2x^2+y^2-5x+4y+10=0\n2x^2+y^2+xy-5x+4y+10=0\n2x^2-y^2-4xy-5x+4y+10=0','Uma equação por linha; no máximo 10.',true)
  },operations:[
   operation('analyze','Analisar equação',['equation'],raw=>conicFromEquation(raw.equation)),
   operation('completeSquare','Completar quadrado',['quadraticExpression'],raw=>completeSquare(raw.quadraticExpression)),
   {...operation('metricRelations','Relações métricas das cônicas',['metricType','metricA','metricB','metricRadius','metricP'],raw=>conicMetricRelations(raw.metricType,raw.metricA,raw.metricB,{radius:raw.metricRadius,p:raw.metricP})),inputKeys:raw=>conicMetricInputKeys(raw.metricType)},
+  operation('tangentParameter','Parâmetro: reta tangente',['tangentConic','tangentLine','tangentSymbol'],raw=>solveTangentParameter(raw.tangentConic,raw.tangentLine,String(raw.tangentSymbol??'').trim()||'k')),
   operation('batch','Comparar equações',['equations'],raw=>compareConics(raw.equations)),
   operation('ellipseEquilateral','Elipse equilátera',[],()=>equilateralConic('ellipse')),
   operation('hyperbolaEquilateral','Hipérbole equilátera',[],()=>equilateralConic('hyperbola'))
@@ -96,20 +100,22 @@ export const STUDY_MODES={
   exprDetA:field('det A','2','Aceita frações e raízes.'),
   exprDetB:field('det B','-3','Deixe vazio se não usar B.'),
   exprDetC:field('det C','','Deixe vazio se não usar C.'),
-  exprDet:field('Expressão','2*transpose(A)*B','Use A, B, C, números, *, /, ^, transpose(), inv(). Aceita também Aᵀ, A^T, A^-1 e det(...).',true)
+  exprSymmetric:field('Matrizes simétricas (opcional)','','Ex.: A ou A, B. Para essas matrizes, Aᵀ = A ao simplificar somas.'),
+  exprDet:field('Expressão','2*transpose(A)*B','Use A, B, C, I (identidade), números, +, −, *, /, ^, transpose(), inv(). Aceita também Aᵀ, A^T, A^-1 e det(...). Somas são simplificadas antes do determinante.',true)
  },operations:[
   operation('complete','Determinar letras e calcular',['a','propertyA','b','propertyB','expression'],r=>completeMatrices(r.a,r.propertyA,r.b,r.propertyB,r.expression)),
   operation('productDimensions','Dimensões de um produto',['aRows','aCols','bRows','bCols'],r=>productDimensions(r.aRows,r.aCols,r.bRows,r.bCols)),
   operation('dimensions','Dimensões de M em M Nᵀ',['nRows','nCols','pCols'],r=>inferProductDimensions(r.nRows,r.nCols,r.pCols)),
   operation('determinant','Parâmetro pelo determinante',['detMatrix','detSymbol','detTarget'],r=>solveDeterminantParameter(r.detMatrix,r.detSymbol,r.detTarget)),
   operation('relatedDeterminant','Determinante a partir de outro',['knownMatrix','knownDet','targetMatrix'],r=>relateDeterminants(r.knownMatrix,r.knownDet,r.targetMatrix)),
-  operation('expressionDeterminant','Determinante de expressão',['exprOrder','exprDetA','exprDetB','exprDetC','exprDet'],r=>determinantOfExpression(r.exprOrder,{A:r.exprDetA,B:r.exprDetB,C:r.exprDetC},r.exprDet))
+  operation('expressionDeterminant','Determinante de expressão',['exprOrder','exprDetA','exprDetB','exprDetC','exprSymmetric','exprDet'],r=>determinantOfExpression(r.exprOrder,{A:r.exprDetA,B:r.exprDetB,C:r.exprDetC},r.exprDet,r.exprSymmetric))
  ]},
  parameters:{title:'Vetores com condições',tag:'Parâmetros e construção',fields:{
   u:field('Vetor u','3,4,-5','Aceita componentes com o parâmetro escolhido.',true),
   v:field('Vetor v','5k+2,1,7-k','Use, por exemplo, k ou p como incógnita.',true),
   w:field('Vetor w','2,2,-1','Usado na condição de coplanaridade.',true),
   symbol:field('Parâmetro','k','Uma letra, como k ou p.'),angle:field('Ângulo desejado (graus)','45'),
+  normOffset:field('Acréscimo c em ‖u‖ = ‖v‖ + c','2','Pode ser negativo. Sem v, a condição é ‖u‖ = c.'),
   direction:field('Direção do vetor v','1,1,1','Vetor não nulo paralelo ao vetor procurado.',true),
   magnitude:field('Módulo de v','4*sqrt(3)'),
   sign:choice('Sinal da componente z de v','positive',[['positive','Positiva'],['negative','Negativa']]),
@@ -120,6 +126,7 @@ export const STUDY_MODES={
   operation('orthogonal','Parâmetro: ortogonalidade',['u','v','symbol'],r=>solveVectorParameter('orthogonal',r.u,r.v,'','',r.symbol)),
   operation('coplanar','Parâmetro: coplanaridade',['u','v','w','symbol'],r=>solveVectorParameter('coplanar',r.u,r.v,r.w,'',r.symbol)),
   operation('angle','Parâmetro: ângulo',['u','v','symbol','angle'],r=>solveVectorParameter('angle',r.u,r.v,'',r.angle,r.symbol)),
+  operation('norm','Parâmetro: módulo',['u','v','symbol','normOffset'],r=>solveNormParameter(r.u,r.v,r.normOffset,r.symbol)),
   operation('directed','Vetor por direção e módulo',['u','direction','magnitude','sign','alpha','beta'],r=>directedCombination(r.u,r.direction,r.magnitude,r.sign,r.alpha,r.beta)),
   operation('interpretTriple','Interpretar produto misto',['tripleCondition'],r=>interpretTripleProduct(r.tripleCondition)),
   operation('vectorAxioms','Axiomas de espaço vetorial',['vectorProperty'],r=>inspectVectorSpaceProperty(r.vectorProperty))

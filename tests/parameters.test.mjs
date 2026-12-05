@@ -109,3 +109,29 @@ test('regra de Cramer: determinantes com coluna trocada e casos com D = 0',async
  assert.match(f('x+2y=3\n2x+4y=6').exactText,/SPI/);
  assert.throws(()=>f('x+y=1'),/sistema quadrado/);
 });
+
+test('parâmetro pelo módulo: ‖u‖ = ‖v‖ + c e ‖u‖ = c',async()=>{
+ const {solveNormParameter}=await import('../src/parameters.js');
+ const r=solveNormParameter('k,10,6','-5,0,12','2','k');
+ assert.equal(r.exactText,'k = -√89 ou k = √89');
+ assert.ok(r.extra.steps.includes('k² = 89.'));
+ assert.equal(solveNormParameter('k,1','','5','k').exactText,'k = -2√6 ou k = 2√6');
+ assert.equal(solveNormParameter('k,10,6','-5,0,12','-20','k').exactText,'Sem solução real');
+ assert.throws(()=>solveNormParameter('1,2','k,1','1','k'),/componentes numéricas/);
+});
+
+test('parâmetro para a reta ser tangente à cônica',async()=>{
+ const {solveTangentParameter}=await import('../src/parameters.js');
+ const r=solveTangentParameter('8y^2+32y=2x+8','x-4y+k=0','k');
+ assert.equal(r.exactText,'k = 13');
+ assert.deepEqual(r.extra.pontosDeTangencia,['(-19, -3/2)']);
+ assert.ok(r.extra.steps.some(s=>s.includes('[(8)]·y² + [(24)]·y + [(2)·k + (-8)]')));
+ assert.ok(r.scene.points.some(p=>p.name==='T'));
+ assert.equal(solveTangentParameter('x^2+y^2=4','y=k','k').exactText,'k = -2 ou k = 2');
+ assert.equal(solveTangentParameter('y=x^2','y=2x+k','k').exactText,'k = -1');
+ assert.equal(solveTangentParameter('x^2+y^2=k','x+y=2','k').exactText,'k = 2');
+ assert.equal(solveTangentParameter('y^2=4x','y=k','k').exactText,'Sem solução real');
+ assert.throws(()=>solveTangentParameter('x+y=1','y=k','k'),/não é uma cônica/);
+ assert.throws(()=>solveTangentParameter('x^2+y^2=1','y=x^2+k','k'),/1º grau/);
+ assert.throws(()=>solveTangentParameter('x^2+y^2=1','y=x+k','x'),/diferente de x e y/);
+});
